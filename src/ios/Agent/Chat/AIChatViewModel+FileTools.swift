@@ -609,9 +609,19 @@ extension AIChatViewModel {
         }
         ensureFakefsMetadata(for: path, isDirectory: false)
 
+        // [feat-opencode-import] Best-effort post-write formatting. Runs only on a
+        // full write (appending to a file and then reformatting the whole thing
+        // is not what the caller asked for), and can never fail the call: the
+        // write has already landed.
+        var formatNote: String? = nil
+        if !appendMode {
+            formatNote = await formatAfterWrite(hostURL: hostURL, path: path, contentSize: contentData.count)
+        }
+
         let bytesWritten = contentData.count
         let action = appendMode ? "Appended" : "Wrote"
         var result = "\(action) to \(path) (\(bytesWritten) bytes)"
+        if let formatNote { result += formatNote }
         if let minisURL = linuxPathToMinisURL(path) {
             result += "\nminis_url: \(minisURL)"
         }
@@ -699,6 +709,13 @@ extension AIChatViewModel {
         var result = "Edited \(path) (\(replacements), \(bytes) bytes)"
         if let note = fuzzyNote {
             result += " — \(note)"
+        }
+        // [feat-opencode-import] Best-effort post-edit formatting, same contract
+        // as after a full write: it can never fail the call, and it writes back
+        // only what it verified first. An edit that just broke the indentation
+        // of a JSON file is exactly the case this is here for.
+        if let note = await formatAfterWrite(hostURL: hostURL, path: path, contentSize: bytes) {
+            result += note
         }
         if let minisURL = linuxPathToMinisURL(path) {
             result += "\nminis_url: \(minisURL)"
