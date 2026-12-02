@@ -57,4 +57,8 @@ struct ToolMenuKey: Equatable {
     let isProcessing: Bool
     let canRevokeMemoryWrite: Bool
     var canSearchInChat: Bool = false
+    /// [feat-opencode-import] Whether the long-press menu offers the per-hunk
+    /// change review. Deliberately a cheap kind+args check: the snapshot lookup
+    /// and the file read happen at TAP time, not here on every body pass.
+    var canReviewFileChange: Bool = false
 }

@@ -506,6 +506,10 @@
 		E5VMA0002 /* AIChatViewModel+SlashCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0012 /* AIChatViewModel+SlashCommands.swift */; };
 		E5VMA0003 /* AIChatViewModel+MentionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0013 /* AIChatViewModel+MentionMenu.swift */; };
 		E5VMA0004 /* AIChatViewModel+TitleGeneration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */; };
+		E5DE0005 /* DiffEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DE0015 /* DiffEngine.swift */; };
+		E5DS0005 /* DiffReviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DS0015 /* DiffReviewSheet.swift */; };
+		E5FR0005 /* FileChangeReviewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FR0015 /* FileChangeReviewer.swift */; };
+		E5SN0005 /* SnapshotManager+Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5SN0015 /* SnapshotManager+Content.swift */; };
 		E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0015 /* AIChatViewModel+MemoryTools.swift */; };
 		E5FM0005 /* AIChatViewModel+FormatterTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FM0015 /* AIChatViewModel+FormatterTools.swift */; };
 		E5MR0005 /* MermaidDiagramRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5MR0015 /* MermaidDiagramRenderer.swift */; };
@@ -1336,6 +1340,10 @@
 		E5VMA0012 /* AIChatViewModel+SlashCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+SlashCommands.swift"; sourceTree = "<group>"; };
 		E5VMA0013 /* AIChatViewModel+MentionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+MentionMenu.swift"; sourceTree = "<group>"; };
 		E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+TitleGeneration.swift"; sourceTree = "<group>"; };
+		E5DE0015 /* DiffEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DiffEngine.swift"; sourceTree = "<group>"; };
+		E5DS0015 /* DiffReviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DiffReviewSheet.swift"; sourceTree = "<group>"; };
+		E5FR0015 /* FileChangeReviewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FileChangeReviewer.swift"; sourceTree = "<group>"; };
+		E5SN0015 /* SnapshotManager+Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SnapshotManager+Content.swift"; sourceTree = "<group>"; };
 		E5VMA0015 /* AIChatViewModel+MemoryTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+MemoryTools.swift"; sourceTree = "<group>"; };
 		E5FM0015 /* AIChatViewModel+FormatterTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+FormatterTools.swift"; sourceTree = "<group>"; };
 		E5MR0015 /* MermaidDiagramRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MermaidDiagramRenderer.swift"; sourceTree = "<group>"; };
@@ -1658,6 +1666,7 @@
 		SNP000010 /* Snapshot */ = {
 			isa = PBXGroup;
 			children = (
+				E5SN0015 /* SnapshotManager+Content.swift */,
 				SNP000202 /* SnapshotManager.swift */,
 			);
 			path = Snapshot;
@@ -2361,6 +2370,7 @@
 				E5VMA0012 /* AIChatViewModel+SlashCommands.swift */,
 				E5VMA0013 /* AIChatViewModel+MentionMenu.swift */,
 				E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */,
+				E5DE0015 /* DiffEngine.swift */,
 				E5VMA0015 /* AIChatViewModel+MemoryTools.swift */,
 				E5FM0015 /* AIChatViewModel+FormatterTools.swift */,
 				E5MR0015 /* MermaidDiagramRenderer.swift */,
@@ -2588,6 +2598,8 @@
 				E5ACVSYNC0000000000000A1 /* AIChatView */,
 				E5F200011 /* MarkdownPrepRegex.swift */,
 				E5F200012 /* MinisMediaViews.swift */,
+				E5DS0015 /* DiffReviewSheet.swift */,
+				E5FR0015 /* FileChangeReviewer.swift */,
 				E5F200013 /* AssistantBlockView.swift */,
 				791847408A92CF0D2161F33A /* UserAskCardView.swift */,
 				E5F200014 /* ChatMessageViews.swift */,
@@ -3191,6 +3203,10 @@
 				E5VMA0002 /* AIChatViewModel+SlashCommands.swift in Sources */,
 				E5VMA0003 /* AIChatViewModel+MentionMenu.swift in Sources */,
 				E5VMA0004 /* AIChatViewModel+TitleGeneration.swift in Sources */,
+				E5DE0005 /* DiffEngine.swift in Sources */,
+				E5DS0005 /* DiffReviewSheet.swift in Sources */,
+				E5FR0005 /* FileChangeReviewer.swift in Sources */,
+				E5SN0005 /* SnapshotManager+Content.swift in Sources */,
 				E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */,
 				E5FM0005 /* AIChatViewModel+FormatterTools.swift in Sources */,
 				E5MR0005 /* MermaidDiagramRenderer.swift in Sources */,

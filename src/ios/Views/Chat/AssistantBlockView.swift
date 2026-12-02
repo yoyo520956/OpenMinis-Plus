@@ -236,6 +236,15 @@ struct ToolCapsuleView: View {
     @State private var showRevokeMemoryAlert = false
     @State private var revokeMemoryResult: String?
     @State private var showRevokeMemoryResultAlert = false
+    /// [feat-opencode-import] Per-hunk change review state. Both sides are
+    /// resolved on TAP (an async file read plus a snapshot lookup) and then held
+    /// for the sheet's lifetime — never recomputed from the body.
+    @State private var showDiffReview = false
+    @State private var reviewBeforeText: String = ""
+    @State private var reviewAfterText: String = ""
+    @State private var reviewCanRevert = false
+    @State private var reviewResult: String?
+    @State private var showReviewResultAlert = false
     @ObservedObject private var keepAlive = BackgroundKeepAliveManager.shared
 
     /// Show the yellow ⓘ hint only when this tool was flagged as background-
@@ -273,6 +282,67 @@ struct ToolCapsuleView: View {
     private var memoryWriteContent: String? {
         guard case .memoryTool(let action) = block.kind, action == "memory_write" else { return nil }
         return MemoryWriteRevoker.writtenContent(fromToolInputArgs: block.toolInputArgs)
+    }
+
+    // MARK: - [feat-opencode-import] Per-hunk change review
+
+    /// The cheap gate for the menu item, mirroring `isRevocableMemoryWrite`:
+    /// a kind check plus "are there args", no JSON parse and no disk access.
+    /// `ToolMenuKey` is rebuilt on every eager body pass and this feeds it.
+    private var canReviewFileChange: Bool {
+        switch block.kind {
+        case .fileWriteTool, .fileEditTool:
+            guard let args = block.toolInputArgs, !args.isEmpty else { return false }
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Resolve both sides of the change and open the sheet.
+    ///
+    /// Preference order for the "before" side: the snapshot taken before the
+    /// write (the whole real file, so a rejected hunk lands on real content),
+    /// then a `file_edit`'s own `old_string` (only the edited span — the sheet
+    /// then shows that pair, not a whole-file diff). With neither, the user gets
+    /// told why instead of an empty sheet.
+    private func openChangeReview() {
+        guard let path = FileChangeReviewer.path(fromToolInputArgs: block.toolInputArgs) else { return }
+        let sessionId = vm.sessionId
+        let oldSpan = FileChangeReviewer.oldString(fromToolInputArgs: block.toolInputArgs)
+        let newSpan = FileChangeReviewer.newString(fromToolInputArgs: block.toolInputArgs)
+
+        Task { @MainActor in
+            if FileChangeReviewer.hasFullBeforeImage(sessionId: sessionId, path: path) {
+                var current = ""
+                if let url = await vm.resolvePathForDirectRead(path) {
+                    current = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+                }
+                let before = FileChangeReviewer.beforeText(
+                    sessionId: sessionId, path: path, fallbackOldString: nil
+                ) ?? current
+                reviewBeforeText = before
+                reviewAfterText = current.isEmpty ? (newSpan ?? "") : current
+                reviewCanRevert = true
+                if before == reviewAfterText {
+                    // Nothing to show: the file is already back to its old self.
+                    reviewResult = AppLocalized("This file is already back to the state before this change.")
+                    showReviewResultAlert = true
+                    return
+                }
+            } else if let oldSpan, let newSpan {
+                reviewBeforeText = oldSpan
+                reviewAfterText = newSpan
+                reviewCanRevert = false
+            } else {
+                // A write with no snapshot and no old_string: say so rather than
+                // opening a sheet with nothing in it.
+                reviewResult = AppLocalized("No snapshot was taken before this change, so there is nothing to compare against.")
+                showReviewResultAlert = true
+                return
+            }
+            showDiffReview = true
+        }
     }
 
     /// Display text: prefer LLM-generated toolSummary, fall back to toolDescription.
@@ -485,7 +555,8 @@ struct ToolCapsuleView: View {
                     blockId: block.id,
                     isProcessing: vm.isProcessing,
                     canRevokeMemoryWrite: isRevocableMemoryWrite,
-                    canSearchInChat: searchHighlights?.openSearch != nil
+                    canSearchInChat: searchHighlights?.openSearch != nil,
+                    canReviewFileChange: canReviewFileChange
                 )) {
                     // [T-ios-tool-bubble-longpress-menu]
                     Button {
@@ -535,6 +606,17 @@ struct ToolCapsuleView: View {
                             showRevokeMemoryAlert = true
                         } label: {
                             Label(AppLocalized("Undo This Memory Write"), systemImage: "trash.slash")
+                        }
+                    }
+                    // [feat-opencode-import] Per-hunk accept/reject review of a
+                    // file change. Opens a sheet rather than acting on one tap:
+                    // which hunks to keep is a decision.
+                    if canReviewFileChange {
+                        Divider()
+                        Button {
+                            openChangeReview()
+                        } label: {
+                            Label(AppLocalized("Review File Changes"), systemImage: "arrow.left.arrow.right")
                         }
                     }
                 }
@@ -606,6 +688,32 @@ struct ToolCapsuleView: View {
             Text(AppLocalized("Remove this memory entry from the daily log? This cannot be undone."))
         }
         .alert(revokeMemoryResult ?? "", isPresented: $showRevokeMemoryResultAlert) {
+            Button(AppLocalized("OK")) {}
+        }
+        // [feat-opencode-import] Per-hunk change review. The sheet owns the hunks
+        // and the decisions; the reverted text is written back through the same
+        // FileToolIO path the file tools use, so a revert in a mounted folder is
+        // as coordinated as an edit. Result is reported in place, like the
+        // memory revoke above — the user stays in the transcript.
+        .sheet(isPresented: $showDiffReview) {
+            DiffReviewSheet(
+                filePath: FileChangeReviewer.path(fromToolInputArgs: block.toolInputArgs) ?? "",
+                beforeText: reviewBeforeText,
+                afterText: reviewAfterText,
+                canRevert: reviewCanRevert
+            ) { reverted in
+                guard let path = FileChangeReviewer.path(fromToolInputArgs: block.toolInputArgs) else {
+                    return "No path to write."
+                }
+                return await FileChangeReviewer.saveReverted(
+                    path: path,
+                    text: reverted,
+                    resolve: { await vm.resolvePathForDirectRead($0) },
+                    refreshMetadata: { p in vm.ensureFakefsMetadata(for: p, isDirectory: false) }
+                )
+            }
+        }
+        .alert(reviewResult ?? "", isPresented: $showReviewResultAlert) {
             Button(AppLocalized("OK")) {}
         }
         .onChange(of: isStreaming) { streaming in
