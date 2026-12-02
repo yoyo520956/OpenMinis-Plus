@@ -580,6 +580,18 @@ extension AIChatViewModel {
             }
         }
 
+        // [feat-opencode-import] Capture the CURRENT content before this write lands, so
+        // the change can be reverted from the chat. Deliberately placed after every
+        // reject branch above: a write that was refused (read-only mount, dead
+        // mount, offload placeholder) has nothing to protect.
+        // capture() never throws and never fails the call — a snapshot is a safety
+        // net, not a precondition.
+        _ = SnapshotManager.shared.capture(
+            sourceTool: "file_write",
+            sessionId: sessionId,
+            targets: [SnapshotTarget(linuxPath: path, hostURL: hostURL)]
+        )
+
         // [T-filetool-io-offmain] Create the parent directory (if needed) and
         // write off the main thread with a timeout; an iCloud target is
         // written under file coordination. The directory is now created after
@@ -676,6 +688,15 @@ extension AIChatViewModel {
         }
 
         let replaceAll = (dict["replace_all"] as? Bool) ?? false
+
+        // [feat-opencode-import] Same contract as a full write: snapshot the
+        // current content first so the edit is revertible, and a failure to
+        // snapshot is logged and ignored rather than blocking the edit.
+        _ = SnapshotManager.shared.capture(
+            sourceTool: "file_edit",
+            sessionId: sessionId,
+            targets: [SnapshotTarget(linuxPath: path, hostURL: hostURL)]
+        )
 
         // [T-filetool-io-offmain] Read, match/replace and write back off the
         // main thread, with a timeout. An iCloud file is downloaded first and

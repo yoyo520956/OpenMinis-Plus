@@ -66,6 +66,7 @@
 		B02B7ADBAB47BDB33F664A21 /* VoiceProvider+Vendors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BB45FC87D39AE9AB4495BE9 /* VoiceProvider+Vendors.swift */; };
 		BB1000100F700000000000AA /* ContextPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000110F700000000000AA /* ContextPolicy.swift */; };
 		BKP000101 /* BackupFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = BKP000201 /* BackupFormat.swift */; };
+		SNP000102 /* SnapshotManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = SNP000202 /* SnapshotManager.swift */; };
 		BKP000102 /* BackupBlobStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BKP000202 /* BackupBlobStore.swift */; };
 		BKP000103 /* BackupJSONLWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BKP000203 /* BackupJSONLWriter.swift */; };
 		BKP000104 /* BackupFileTreeExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BKP000204 /* BackupFileTreeExporter.swift */; };
@@ -842,6 +843,7 @@
 		BB1000010F700000000000AA /* MinisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MinisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB1000110F700000000000AA /* ContextPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextPolicy.swift; sourceTree = "<group>"; };
 		BKP000201 /* BackupFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupFormat.swift; sourceTree = "<group>"; };
+		SNP000202 /* SnapshotManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SnapshotManager.swift"; sourceTree = "<group>"; };
 		BKP000202 /* BackupBlobStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupBlobStore.swift; sourceTree = "<group>"; };
 		BKP000203 /* BackupJSONLWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupJSONLWriter.swift; sourceTree = "<group>"; };
 		BKP000204 /* BackupFileTreeExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupFileTreeExporter.swift; sourceTree = "<group>"; };
@@ -1653,6 +1655,14 @@
 			name = "Recovered References";
 			sourceTree = "<group>";
 		};
+		SNP000010 /* Snapshot */ = {
+			isa = PBXGroup;
+			children = (
+				SNP000202 /* SnapshotManager.swift */,
+			);
+			path = Snapshot;
+			sourceTree = "<group>";
+		};
 		BKP000010 /* Backup */ = {
 			isa = PBXGroup;
 			children = (
@@ -1834,6 +1844,7 @@
 			isa = PBXGroup;
 			children = (
 				F1A00014 /* Background */,
+				SNP000010 /* Snapshot */,
 				BKP000010 /* Backup */,
 				E57000030 /* BrowserUse */,
 				F1A00010 /* Chat */,
@@ -3614,6 +3625,7 @@
 				BKP000107 /* DebugRPCBackup.swift in Sources */,
 				BKP000104 /* BackupFileTreeExporter.swift in Sources */,
 				BKP000105 /* BackupExporter.swift in Sources */,
+				SNP000102 /* SnapshotManager.swift in Sources */,
 				BKP000102 /* BackupBlobStore.swift in Sources */,
 				BKP000103 /* BackupJSONLWriter.swift in Sources */,
 				E5W000002 /* Syncable.swift in Sources */,
