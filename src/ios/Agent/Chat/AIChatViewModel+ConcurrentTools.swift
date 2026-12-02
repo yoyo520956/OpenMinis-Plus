@@ -1015,6 +1015,80 @@ extension AIChatViewModel {
             toolOutput = searchResult.output
             toolSuccess = searchResult.success
 
+        case "shell_session":
+            // [feat-opencode-import] Long-lived shell: cwd / env / background
+            // jobs survive across calls (unlike shell_execute). The block
+            // content is set ONCE at the bottom of the case so a `break` out of
+            // the inner switch cannot skip it.
+            let dict = (try? JSONSerialization.jsonObject(with: Data(argsJson.utf8))) as? [String: Any] ?? [:]
+            let action = (dict["action"] as? String) ?? ""
+            let line = (dict["line"] as? String) ?? ""
+            let timeoutSec = (dict["timeout"] as? NSNumber)?.intValue ?? 0
+            let totalChars = (dict["total_chars"] as? NSNumber)?.intValue ?? 0
+            guard let sid = fsSessionId ?? sessionId else {
+                toolOutput = "Error: shell_session needs a loaded chat session (no fsSessionId)."
+                toolSuccess = false
+                if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                    messages[msgIdx].blocks[blockIdx].content = toolOutput
+                }
+                break
+            }
+            let mgr = PersistentShellSession.shared
+            switch action {
+            case "start":
+                let ok = await mgr.ensureStarted(sessionId: sid)
+                toolOutput = ok
+                    ? "Persistent shell ready for this session. Use action=send to run commands."
+                    : "Error: could not start the persistent shell: \(mgr.status(sessionId: sid))"
+                toolSuccess = ok
+            case "send":
+                guard !line.isEmpty else {
+                    toolOutput = "Error: 'line' is required for action=send."
+                    toolSuccess = false
+                    break
+                }
+                do {
+                    let seq = try await mgr.send(sessionId: sid, line: line)
+                    var msg = "Queued command \(seq) in the persistent shell (state persists across calls)."
+                    if timeoutSec > 0 {
+                        let poll = await mgr.waitForCompletion(sessionId: sid, sequence: seq, timeout: TimeInterval(timeoutSec))
+                        msg += poll.completed
+                            ? "\nCommand finished (exit \(poll.exitCode ?? 0)).\n\(poll.newOutput)"
+                            : "\n\(poll.note)\nOutput so far:\n\(poll.newOutput)"
+                    }
+                    toolOutput = msg
+                    toolSuccess = true
+                } catch {
+                    toolOutput = "Error: \(error.localizedDescription)"
+                    toolSuccess = false
+                }
+            case "output":
+                let out = mgr.output(sessionId: sid, since: totalChars)
+                toolOutput = (out.newOutput.isEmpty ? "(no new output)" : out.newOutput)
+                    + "\n[total_chars=\(out.totalChars) — pass it back as total_chars on your next output call]"
+                    + (out.olderOutputEvicted ? "\n[earlier output was evicted from the retained tail]" : "")
+                toolSuccess = true
+            case "interrupt":
+                let ok = await mgr.interrupt(sessionId: sid)
+                toolOutput = ok
+                    ? "Sent SIGINT to the session's most recent background job."
+                    : "Nothing to interrupt (no live background job, or the session is dead)."
+                toolSuccess = ok
+            case "status":
+                toolOutput = "shell_session status: \(mgr.status(sessionId: sid))"
+                toolSuccess = true
+            case "close":
+                mgr.close(sessionId: sid)
+                toolOutput = "Persistent shell session closed."
+                toolSuccess = true
+            default:
+                toolOutput = "Error: unknown action '\(action)'. Use start | send | output | interrupt | status | close."
+                toolSuccess = false
+            }
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                messages[msgIdx].blocks[blockIdx].content = toolOutput
+            }
+
         case UserAskTool.name:
             // [T-user-ask] Waits for the user: card in the chat, a notification
             // with answer actions when backgrounded, wall-clock timeout. A run
@@ -1462,7 +1536,7 @@ extension AIChatViewModel {
 /// turn. Nothing else is ordered: writers, browser calls, sub agents and
 /// readers with no writer before them still start together.
 enum BatchToolOrder {
-    static let writers: Set<String> = ["shell_execute", "file_write", "file_edit"]
+    static let writers: Set<String> = ["shell_execute", "file_write", "file_edit", "shell_session"]
     static let readers: Set<String> = ["read_image", "file_read"]
 
     /// Indices of the writers a call at `index` must wait for (empty when it

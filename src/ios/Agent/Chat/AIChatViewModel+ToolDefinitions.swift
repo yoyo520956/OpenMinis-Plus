@@ -27,6 +27,51 @@ extension AIChatViewModel {
 
     // MARK: - Tool Definitions (Canonical)
 
+    // [feat-opencode-import] shell_session: a long-lived shell per chat session
+    // (broker + file queue + sentinel, see PersistentShellSession). Its
+    // description is kept short because the system-prompt bullet already
+    // explains when to prefer it over shell_execute.
+    static var shellSessionToolDefinition: AgentToolDefinition {
+        AgentToolDefinition(
+            name: "shell_session",
+            description: """
+                A persistent shell session: one long-lived `sh` process per chat \
+                session, driven across calls by `send` and observed by `output`. \
+                Unlike shell_execute (a fresh /bin/sh -c each call), cwd, exported \
+                env vars, functions, and background jobs all carry across calls.
+
+                Use it for multi-step stateful work (build then test) or for \
+                long-running services (`python3 -m http.server 8765 &`, poll with \
+                `output`, stop with `interrupt`, tear down with `close`).
+
+                Foreground commands block the session until they finish, so \
+                background anything long-running: `cmd &`, then poll. A background \
+                job is interruptible with `interrupt`.
+
+                Full-screen programs (vim, top, ssh) and bare REPLs are NOT \
+                supported by this tool. For those, the in-app terminal is the \
+                right surface.
+                """,
+            parameters: [
+                "action": AgentToolParam(
+                    type: .string,
+                    description: "start | send | output | interrupt | status | close.",
+                    enumValues: ["start", "send", "output", "interrupt", "status", "close"]),
+                "line": AgentToolParam(
+                    type: .string,
+                    description: "action=send only: the command line to run in the session's shell."),
+                "timeout": AgentToolParam(
+                    type: .integer,
+                    description: "action=send only: seconds to wait for that command's DONE sentinel. 0 = don't wait. Hard cap 300s."),
+                "total_chars": AgentToolParam(
+                    type: .integer,
+                    description: "action=output only: the total_chars value your previous output call returned. 0 = the whole retained tail."),
+            ],
+            required: ["action"],
+            propertyOrdering: ["action", "line", "timeout", "total_chars"]
+        )
+    }
+
     func makeAgentTools() -> [AgentToolDefinition] {
         // [T-memory-toggle-gates-injection-and-tools-ios] memory_get and
         // memory_write are conditionally registered. When the per-session
@@ -273,6 +318,11 @@ extension AIChatViewModel {
         // the model to fall back to the tavily-search / exa-search / web-search
         // skill and say where to add the key.
         tools.append(Self.webSearchToolDefinition)
+
+        // [feat-opencode-import] shell_session: unconditional, like shell_execute.
+        // It only creates a broker for the current chat session when the model
+        // actually uses it, so registering it costs nothing.
+        tools.append(Self.shellSessionToolDefinition)
 
         return tools
     }
