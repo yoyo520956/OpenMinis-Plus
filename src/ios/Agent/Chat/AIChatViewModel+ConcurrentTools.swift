@@ -993,6 +993,28 @@ extension AIChatViewModel {
             toolOutput = todoResult.output
             toolSuccess = todoResult.success
 
+        case GitTool.name:
+            // [feat-opencode-import] Read-only git, executed in the iSH sandbox
+            // through the same shell executor shell_execute uses. async because
+            // that executor is async; @MainActor isolation is preserved.
+            let gitResult = await executeGit(from: argsJson)
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                messages[msgIdx].blocks[blockIdx].content = gitResult.output
+            }
+            toolOutput = gitResult.output
+            toolSuccess = gitResult.success
+
+        case WebSearchTool.name:
+            // [feat-opencode-import] Real HTTP search with a provider key held
+            // in EnvVarStore. async so the request never blocks the main actor
+            // for its whole timeout.
+            let searchResult = await executeWebSearch(from: argsJson)
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                messages[msgIdx].blocks[blockIdx].content = searchResult.output
+            }
+            toolOutput = searchResult.output
+            toolSuccess = searchResult.success
+
         case UserAskTool.name:
             // [T-user-ask] Waits for the user: card in the chat, a notification
             // with answer actions when backgrounded, wall-clock timeout. A run

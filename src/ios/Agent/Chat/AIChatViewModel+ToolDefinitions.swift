@@ -259,6 +259,21 @@ extension AIChatViewModel {
         // a long delegated task needs.
         tools.append(Self.todoWriteToolDefinition)
 
+        // [feat-opencode-import] git: read-only repository inspection (status /
+        // diff / log / show / branch). Only ever reads objects and prints text,
+        // so it is registered unconditionally — including in sub agents, where
+        // "show me the diff you just made" is a common closing step. Mutating
+        // verbs are refused inside the handler, with an explanation pointing at
+        // shell_execute (which streams on screen so the user can confirm).
+        tools.append(Self.gitToolDefinition)
+
+        // [feat-opencode-import] web_search: registered unconditionally even
+        // though it needs TAVILY_API_KEY or EXA_API_KEY. Hiding it when no key
+        // is set would lose the one thing it can still do without one — tell
+        // the model to fall back to the tavily-search / exa-search / web-search
+        // skill and say where to add the key.
+        tools.append(Self.webSearchToolDefinition)
+
         return tools
     }
 

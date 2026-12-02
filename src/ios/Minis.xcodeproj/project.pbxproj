@@ -505,6 +505,8 @@
 		E5VMA0003 /* AIChatViewModel+MentionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0013 /* AIChatViewModel+MentionMenu.swift */; };
 		E5VMA0004 /* AIChatViewModel+TitleGeneration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */; };
 		E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0015 /* AIChatViewModel+MemoryTools.swift */; };
+		E5VWS0005 /* AIChatViewModel+WebSearchTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */; };
+		E5VG00005 /* AIChatViewModel+GitTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VG00015 /* AIChatViewModel+GitTools.swift */; };
 		E5ID0005 /* AIChatViewModel+InstructionDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5ID0015 /* AIChatViewModel+InstructionDiscovery.swift */; };
 		E5VMT0005 /* AIChatViewModel+TodoTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMT0015 /* AIChatViewModel+TodoTools.swift */; };
 		E5VMA0006 /* AIChatViewModel+ProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0016 /* AIChatViewModel+ProviderFactory.swift */; };
@@ -1328,6 +1330,8 @@
 		E5VMA0013 /* AIChatViewModel+MentionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+MentionMenu.swift"; sourceTree = "<group>"; };
 		E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+TitleGeneration.swift"; sourceTree = "<group>"; };
 		E5VMA0015 /* AIChatViewModel+MemoryTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+MemoryTools.swift"; sourceTree = "<group>"; };
+		E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+WebSearchTools.swift"; sourceTree = "<group>"; };
+		E5VG00015 /* AIChatViewModel+GitTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+GitTools.swift"; sourceTree = "<group>"; };
 		E5ID0015 /* AIChatViewModel+InstructionDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+InstructionDiscovery.swift"; sourceTree = "<group>"; };
 		E5VMT0015 /* AIChatViewModel+TodoTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+TodoTools.swift"; sourceTree = "<group>"; };
 		E5VMA0016 /* AIChatViewModel+ProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+ProviderFactory.swift"; sourceTree = "<group>"; };
@@ -2338,6 +2342,8 @@
 				E5VMA0013 /* AIChatViewModel+MentionMenu.swift */,
 				E5VMA0014 /* AIChatViewModel+TitleGeneration.swift */,
 				E5VMA0015 /* AIChatViewModel+MemoryTools.swift */,
+				E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */,
+				E5VG00015 /* AIChatViewModel+GitTools.swift */,
 				E5ID0015 /* AIChatViewModel+InstructionDiscovery.swift */,
 				E5VMT0015 /* AIChatViewModel+TodoTools.swift */,
 				E5VMA0016 /* AIChatViewModel+ProviderFactory.swift */,
@@ -3162,6 +3168,8 @@
 				E5VMA0003 /* AIChatViewModel+MentionMenu.swift in Sources */,
 				E5VMA0004 /* AIChatViewModel+TitleGeneration.swift in Sources */,
 				E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */,
+				E5VWS0005 /* AIChatViewModel+WebSearchTools.swift in Sources */,
+				E5VG00005 /* AIChatViewModel+GitTools.swift in Sources */,
 				E5ID0005 /* AIChatViewModel+InstructionDiscovery.swift in Sources */,
 				E5VMT0005 /* AIChatViewModel+TodoTools.swift in Sources */,
 				E5VMA0006 /* AIChatViewModel+ProviderFactory.swift in Sources */,
