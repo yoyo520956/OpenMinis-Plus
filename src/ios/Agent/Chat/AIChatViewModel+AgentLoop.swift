@@ -241,6 +241,14 @@ extension AIChatViewModel {
             userSystemPrompt += "\n\n" + mcpFragment
         }
 
+        // [feat-opencode-import] Project instruction files (AGENTS.md /
+        // CLAUDE.md) discovered in the session workspace and the shared
+        // directory. Same reasoning as the skill/MCP fragments above: a rule
+        // the user wrote down should not need re-typing every session.
+        if let instructionFragment = instructionFilesFragment {
+            userSystemPrompt += "\n\n" + instructionFragment
+        }
+
         // [T-memory-toggle-gates-injection-and-tools-ios] Memory injection
         // (GLOBAL.md + recent daily logs) is gated by the per-session
         // memoryEnabled toggle. SOUL.md (identity / persona) is rendered
@@ -1086,6 +1094,12 @@ extension AIChatViewModel {
                 if let sid = helperConfig?.parentSessionId ?? sessionId,
                    let mcpFragment = MCPStore.shared.systemPromptSnippet(for: sid) {
                     userSystemPrompt += "\n\n" + mcpFragment
+                }
+                // [feat-opencode-import] Same as the initial build site above: a
+                // mid-run provider fallback must not silently drop the user's
+                // project instruction files.
+                if let instructionFragment = instructionFilesFragment {
+                    userSystemPrompt += "\n\n" + instructionFragment
                 }
                 // [T-memory-toggle-gates-injection-and-tools-ios] Mirror
                 // the gate from the first injection site — fallback to a
