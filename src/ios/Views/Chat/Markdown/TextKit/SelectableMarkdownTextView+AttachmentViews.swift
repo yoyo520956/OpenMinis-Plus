@@ -304,6 +304,18 @@ extension SelectableMarkdownTextView {
                     if !stale, mathAttach.renderedImage != nil {
                         stale = !existingView.subviews.contains(where: { $0 is UIImageView || ($0.subviews.contains(where: { $0 is UIImageView })) })
                     }
+                } else if let mermaidAttach = attachment as? MermaidDiagramAttachment {
+                    // [feat-opencode-import] Diagrams render asynchronously in an
+                    // offscreen WKWebView, so arm the callback that asks the host
+                    // to re-layout once the bitmap lands — without it the chat
+                    // keeps the placeholder height forever.
+                    mermaidAttach.onLoad = { [weak self] in
+                        DispatchQueue.main.async { self?.refreshAttachmentViews() }
+                    }
+                    mermaidAttach.beginRenderingIfNeeded()
+                    if !stale, mermaidAttach.renderedImage != nil {
+                        stale = !existingView.subviews.contains(where: { $0 is UIImageView || ($0.subviews.contains(where: { $0 is UIImageView })) })
+                    }
                 } else if let codeBlock = attachment as? CodeBlockAttachment {
                     // Code block with same object identity (content unchanged) — just track for future reuse
                     codeBlockViewCache[codeBlock.blockIndex] = existingView
@@ -360,6 +372,11 @@ extension SelectableMarkdownTextView {
                         view = videoAttach.makeView(width: boundingRect.width)
                     } else if let mathAttach = attachment as? MathAttachment {
                         view = mathAttach.makeView(width: boundingRect.width)
+                    } else if let mermaidAttach = attachment as? MermaidDiagramAttachment {
+                        // [feat-opencode-import] Same as the other image-bearing
+                        // attachments: rebuild the UIImageView so the freshly
+                        // rendered diagram replaces the placeholder tint.
+                        view = mermaidAttach.makeView(width: boundingRect.width)
                     } else if let tableAttach = attachment as? TableAttachment {
                         // Belt-and-suspenders capture of the live position
                         // right before teardown (onUserScroll normally keeps
@@ -456,6 +473,15 @@ extension SelectableMarkdownTextView {
                 }
                 mathAttach.beginRenderingIfNeeded()
                 view = mathAttach.makeView(width: boundingRect.width)
+            } else if let mermaidAttach = attachment as? MermaidDiagramAttachment {
+                // [feat-opencode-import] Kick the WebView render here (the first
+                // time this attachment is about to be displayed) and ask for a
+                // re-layout when the bitmap lands.
+                mermaidAttach.onLoad = { [weak self] in
+                    DispatchQueue.main.async { self?.refreshAttachmentViews() }
+                }
+                mermaidAttach.beginRenderingIfNeeded()
+                view = mermaidAttach.makeView(width: boundingRect.width)
             } else {
                 return
             }
