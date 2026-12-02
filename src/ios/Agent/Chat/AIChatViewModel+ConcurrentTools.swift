@@ -983,6 +983,16 @@ extension AIChatViewModel {
             toolOutput = memResult.output
             toolSuccess = memResult.success
 
+        case TodoWriteTool.name:
+            // [feat-opencode-import] Session todo list: parse → replace → echo
+            // the accepted checklist, so the model and the user see one state.
+            let todoResult = executeTodoWrite(from: argsJson)
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                messages[msgIdx].blocks[blockIdx].content = todoResult.output
+            }
+            toolOutput = todoResult.output
+            toolSuccess = todoResult.success
+
         case UserAskTool.name:
             // [T-user-ask] Waits for the user: card in the chat, a notification
             // with answer actions when backgrounded, wall-clock timeout. A run

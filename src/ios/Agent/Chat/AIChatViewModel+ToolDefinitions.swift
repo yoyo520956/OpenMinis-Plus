@@ -253,6 +253,12 @@ extension AIChatViewModel {
             tools.append(Self.userAskToolDefinition)
         }
 
+        // [feat-opencode-import] todo_write: unconditional, like the file tools.
+        // It only ever holds session state, so it is safe in every run that has
+        // tools at all — including sub agents, where a checklist is exactly what
+        // a long delegated task needs.
+        tools.append(Self.todoWriteToolDefinition)
+
         return tools
     }
 
