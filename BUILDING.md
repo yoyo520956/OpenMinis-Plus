@@ -81,6 +81,7 @@ without setting this.
 | Homebrew packages | `brew install ninja llvm libarchive pkg-config` |
 | Python 3 + Meson | `pip3 install meson` |
 | Go | **1.25+** (`brew install go`), for rclone |
+| **LLD** | `brew install lld` — **required on macOS**, see below |
 
 `llvm` is needed to compile the guest VDSO, `libarchive` to unpack the rootfs,
 and Meson/Ninja to build the iSH kernel.

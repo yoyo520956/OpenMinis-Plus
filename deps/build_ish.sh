@@ -229,6 +229,36 @@ build_ish() {
 
     cd "$ISH_DIR"
 
+    # [T-ios-vdso-lld] macOS rejects `-fuse-ld=lld`: the Darwin clang driver
+    # does not know that linker name, while the VDSO must be an aarch64 ELF
+    # (Mach-O would be useless) and only GNU lld produces one -- the default
+    # macOS ld64 emits Mach-O. deps/ish (a submodule) hardcodes the flag, so
+    # rewrite it to an absolute path here rather than patching upstream.
+    fix_vdso_lld_flag() {
+        LLD_PATH=""
+        for cand in "$(command -v ld.lld 2>/dev/null)" \
+                    /opt/homebrew/opt/lld/bin/ld.lld \
+                    /opt/homebrew/opt/llvm/bin/ld.lld \
+                    /usr/local/opt/lld/bin/ld.lld \
+                    /usr/local/opt/llvm/bin/ld.lld; do
+            if [ -n "$cand" ] && [ -x "$cand" ]; then LLD_PATH="$cand"; break; fi
+        done
+        if [ -z "$LLD_PATH" ]; then
+            log_warning "ld.lld not found — the VDSO may fail to link. Install with: brew install lld"
+            return 0
+        fi
+        for mb in vdso/arm64/meson.build vdso/x86/meson.build vdso/x86/check-cc.sh; do
+            [ -f "$mb" ] || continue
+            if grep -q 'fuse-ld=lld' "$mb" 2>/dev/null; then
+                # GNU sed 缺省就地改写；BSD sed 需显式后缀。用 .bak 兜底再删掉。
+                sed -i.bak "s|-fuse-ld=lld|-fuse-ld=$LLD_PATH|g" "$mb"
+                rm -f "$mb.bak"
+                log_info "VDSO linker flag rewritten to $LLD_PATH ($mb)"
+            fi
+        done
+    }
+    fix_vdso_lld_flag
+
     # Configure meson build
     MESON_BUILDTYPE="release"
     # meson's `release` buildtype only implies -O3; it does NOT define NDEBUG

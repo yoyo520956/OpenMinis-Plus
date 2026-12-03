@@ -77,7 +77,7 @@ jobs:
       - name: Homebrew dependencies
         run: |
           set -e
-          for p in ninja llvm libarchive pkg-config; do
+          for p in ninja llvm libarchive pkg-config lld; do
             brew list "$p" >/dev/null 2>&1 || brew install "$p"
           done
           brew list python3 >/dev/null 2>&1 || brew install python3
