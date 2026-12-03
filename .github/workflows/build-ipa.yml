@@ -1,41 +1,124 @@
 name: build-ipa
 
-# 无签名 IPA 云端构建。产物仅用于验证能否编过、供自行签名安装到自己的
-# iPhone：free plan + 公开仓库可用 GitHub-hosted macOS runner（xcode-27），
-# 免费版每人/仓库有额度，非公开仓库不可用。
+# 未签名 IPA 云端构建。
+#
+# 含义与代价：本仓库把 iSH / FFmpeg / LAME / Alpine rootfs / rclone 全部从源码
+# 交叉编译（见 BUILDING.md），macOS runner 上单次完整流程通常 20-60 分钟，
+# free plan 的 macOS 分钟数按 ≈10x 计价。因此默认只在 workflow_dispatch 时手动
+# 触发，不挂在 push 上自动跑。
+#
+# 产物为未签名 IPA，仅供验证「能否编过」以及自行签名后装到自己的 iPhone：
+# 免费 Apple ID 的签名有 7 天有效期且锁定设备，无法分发给他人。
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  # 需要每次推送自动跑时取消注释以下三行（会消耗 macOS 分钟数）：
+  # push:
+  #   branches: [main]
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 90
+    runs-on: xcode-27
+    timeout-minutes: 360
     steps:
+      - name: Toolchain report
+        run: |
+          set -x
+          uname -m
+          sw_vers || true
+          echo "--- available Xcodes ---"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          echo "--- go / python / meson ---"
+          go version 2>/dev/null || echo "no go"
+          python3 --version || true
+          pip3 --version || true
+
+      - name: Select Xcode
+        run: |
+          set -e
+          # 不写死版本号：runner 镜像换版时路径会变。挑带 iOS SDK 的最新一个。
+          XC=""
+          for c in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V); do
+            if [ -d "$c/Contents/Developer/Platforms/iPhoneOS.platform" ]; then XC="$c"; fi
+          done
+          if [ -z "$XC" ]; then
+            echo "FATAL: no Xcode with an iPhoneOS SDK found"
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+            exit 1
+          fi
+          echo "selecting: $XC"
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Xcode & SDK
+          fetch-depth: 0
+
+      - name: Metal toolchain
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.app
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i ios || true
-      - name: Dependencies
+          set -e
+          # FFmpeg 的 configure 会探测 metal 编译器；缺失时会静默丢掉
+          # yadif_videotoolbox 去隔行滤镜，所以必须装。
+          xcodebuild -downloadComponent MetalToolchain || true
+          xcrun -sdk iphoneos metal --version || echo "WARN: metal component unavailable"
+
+      - name: Go 1.25+
         run: |
-          brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
-          brew list lame >/dev/null 2>&1 || brew install lame
-          brew list opus >/dev/null 2>&1 || brew install opus
-          brew list sox >/dev/null 2>&1 || brew install sox
-          brew list cmake >/dev/null 2>&1 || brew install cmake
+          set -e
+          need="1.25"
+          cur="$(go version 2>/dev/null | awk '{print $3}' | sed 's/^go//')" || cur=""
+          if [ -z "$cur" ] || [ "$(printf '%s\n%s\n' "$need" "$cur" | sort -V | head -1)" != "$need" ]; then
+            echo "installing Go ${need}+ (current: ${cur:-none})"
+            brew install go
+          fi
+          go version
+
+      - name: Homebrew dependencies
+        run: |
+          set -e
+          for p in ninja llvm libarchive pkg-config; do
+            brew list "$p" >/dev/null 2>&1 || brew install "$p"
+          done
+          brew list python3 >/dev/null 2>&1 || brew install python3
+
+      - name: Meson + Ninja
+        run: |
+          set -e
+          python3 -m pip install --quiet --upgrade --break-system-packages meson
+          meson --version
+          ninja --version
+
+      # 原生依赖：顺序有讲究，FFmpeg 要链接到 LAME，先建 LAME 否则 MP3 编码
+      # 会被静默丢掉。
+      - name: Build LAME
+        run: ./deps/build_lame.sh
+
+      - name: Build FFmpeg
+        run: |
+          set -e
+          xcrun -sdk iphoneos metal --version || true
+          ./deps/build_ffmpeg.sh
+
+      - name: Build iSH
+        run: ./deps/build_ish.sh
+
+      - name: Prepare Alpine rootfs
+        run: ./deps/prepare_alpine_rootfs.sh
+
+      - name: Build rclone for iOS
+        run: ./deps/build_rclone_ios.sh
+
       - name: Resolve Swift packages
         run: |
           xcodebuild -resolvePackageDependencies \
             -project src/ios/Minis.xcodeproj -scheme Minis
-      - name: Build settings
+
+      - name: Report version
         run: |
           xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis \
-            -showBuildSettings | grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION"
+            -showBuildSettings | grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" | head -4
+
       - name: Archive
         run: |
           set -e
@@ -52,13 +135,12 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            | xcpretty || true
-          echo "archive contents:"
-          ls -la "$ARCHIVE/Products/Applications" || true
+            2>&1 | tail -200
           mkdir -p Payload
           cp -R "$ARCHIVE/Products/Applications/Minis.app" Payload/
           zip -qr Minis-unsigned.ipa Payload
           ls -lh Minis-unsigned.ipa
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
