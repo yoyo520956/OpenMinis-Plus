@@ -1,3 +1,12 @@
+**English** · [中文说明](README.zh-CN.md)
+
+> **中文用户 / Note for this fork:** this repository is an **enhanced fork** of
+> [OpenMinis/OpenMinis](https://github.com/OpenMinis/OpenMinis). All official
+> capabilities are unchanged; this fork adds nine experimental agent tools ported
+> from [opencode](https://github.com/sst/opencode), and is versioned **1.16.0**.
+> For the latest official release, use the upstream repository.
+> 本文档同时提供简体中文版本 → **[README.zh-CN.md](README.zh-CN.md)**
+
 # OpenMinis
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
