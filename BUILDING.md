@@ -80,7 +80,8 @@ without setting this.
 | Metal Toolchain | `xcodebuild -downloadComponent MetalToolchain` — recent Xcode ships it as a separate component |
 | Homebrew packages | `brew install ninja llvm libarchive pkg-config` |
 | Python 3 + Meson | `pip3 install meson` |
-| Go | **1.25+** (`brew install go`), for rclone |
+| Go | **1.25.5+** (官方 tarball 优先，brew 的 go 版本常滞后) |
+| Go experiment | `GOEXPERIMENT=jsonv2`（rclone v1.75 依赖 go-json-experiment） |
 | **LLD** | `brew install lld` — **required on macOS**, see below |
 
 `llvm` is needed to compile the guest VDSO, `libarchive` to unpack the rootfs,

@@ -19,6 +19,12 @@ jobs:
   build:
     runs-on: xcode-27
     timeout-minutes: 360
+    env:
+      # rclone v1.75 pulls go-json-experiment, which aliases stdlib
+      # encoding/json/v2. Those symbols (json.SkipFunc, DiscardUnknownMembers)
+      # only exist under the jsonv2 experiment before it goes stable, so the
+      # experiment has to be on for anything that compiles Go here.
+      GOEXPERIMENT: jsonv2
     steps:
       - name: Toolchain report
         run: |
@@ -63,16 +69,33 @@ jobs:
           xcodebuild -downloadComponent MetalToolchain || true
           xcrun -sdk iphoneos metal --version || echo "WARN: metal component unavailable"
 
-      - name: Go 1.25+
+      - name: Go 1.25.5+
         run: |
           set -e
-          need="1.25"
-          cur="$(go version 2>/dev/null | awk '{print $3}' | sed 's/^go//')" || cur=""
-          if [ -z "$cur" ] || [ "$(printf '%s\n%s\n' "$need" "$cur" | sort -V | head -1)" != "$need" ]; then
-            echo "installing Go ${need}+ (current: ${cur:-none})"
-            brew install go
-          fi
+          # deps/rclone-mobile/go.mod pins `go 1.25.5`, and Homebrew lags behind.
+          # Take the newest 1.25.x (.patch releases do exist) from the official
+          # feed instead of trusting brew, and refuse to continue if it is too
+          # old — a silently-older Go shows up much later as jsonv2 symbol
+          # errors inside go-json-experiment.
+          GOVER="$(curl -fsSL 'https://go.dev/dl/?mode=json' | python3 -c "
+          import json,sys
+          ws=json.load(sys.stdin)
+          ok=[w for w in ws if w['version'].startswith('go1.25.') and not w.get('stable') is False]
+          print(ok[0]['version'] if ok else '')
+          ")"
+          if [ -z "$GOVER" ]; then echo "ERROR: no suitable Go found in feed"; exit 1; fi
+          echo "installing $GOVER"
+          curl -fsSL -o /tmp/go.tar.gz "https://go.dev/dl/${GOVER}.darwin-arm64.tar.gz"
+          rm -rf /tmp/go-sdk && mkdir -p /tmp/go-sdk
+          tar -C /tmp/go-sdk --strip-components=1 -xzf /tmp/go.tar.gz
+          echo "/tmp/go-sdk/bin" >> "$GITHUB_PATH"
+          export PATH="/tmp/go-sdk/bin:$PATH"
           go version
+          case "$(go version | awk '{print $3}' | sed 's/^go//')" in
+            1.25.[5-9]|1.25.1[0-9]|1.26*|1.2[7-9]*) echo "toolchain OK" ;;
+            *) echo "ERROR: toolchain still too old"; exit 1 ;;
+          esac
+          go env GOEXPERIMENT
 
       - name: Homebrew dependencies
         run: |
