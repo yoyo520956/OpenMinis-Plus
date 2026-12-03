@@ -20,16 +20,15 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 360
     env:
-      # rclone v1.75 pulls go-json-experiment, which aliases stdlib
-      # encoding/json/v2. Those symbols (json.SkipFunc, DiscardUnknownMembers)
-      # only exist under the jsonv2 experiment before it goes stable, so the
-      # experiment has to be on for anything that compiles Go here. It is a
-      # no-op from Go 1.26 on, where jsonv2 is stable.
+      # rclone v1.75 pulls go-json-experiment v0.0.0-20250813, which aliases
+      # stdlib encoding/json/v2 — and this version of the package was written
+      # against Go 1.25's EXPERIMENTAL jsonv2, where json.SkipFunc and
+      # json.DiscardUnknownMembers exist. Go 1.26 promoted jsonv2 and 1.27
+      # dropped those experiment aliases, so installing a newer toolchain
+      # breaks the build with "undefined: json.SkipFunc". Hence Go 1.25.5.
       GOEXPERIMENT: jsonv2
-      # deps/rclone-mobile/go.mod still pins `go 1.25.5`, but that release is
-      # retired. GOTOOLCHAIN=local tells the current Go to build the module
-      # regardless, instead of trying to download a 1.25.5 toolchain that no
-      # longer exists.
+      # Build with the local 1.25.5 toolchain; the module's `go 1.25.5`
+      # directive matches it exactly, so no toolchain download is attempted.
       GOTOOLCHAIN: local
     steps:
       - name: Toolchain report
@@ -75,29 +74,33 @@ jobs:
           xcodebuild -downloadComponent MetalToolchain || true
           xcrun -sdk iphoneos metal --version || echo "WARN: metal component unavailable"
 
-      - name: Go (latest stable)
+      - name: Go 1.25.5
         run: |
           set -e
-          # deps/rclone-mobile/go.mod once pinned `go 1.25.5`, but Go 1.25 is
-          # long retired: go.dev's feed no longer lists any 1.25.x (newest are
-          # 1.27.x / 1.26.x). Install the newest stable release instead — it is
-          # backward compatible, and jsonv2 (the experiment rclone v1.75 needs)
-          # is stable from Go 1.26 on, so GOEXPERIMENT becomes a harmless no-op.
-          GOVER="$(curl -fsSL 'https://go.dev/dl/?mode=json' | python3 -c "
-          import json,sys
-          ws=json.load(sys.stdin)
-          ok=[w for w in ws if w.get('stable')]
-          print(ok[0]['version'] if ok else '')
-          ")"
-          if [ -z "$GOVER" ]; then echo "ERROR: no stable Go in feed"; exit 1; fi
-          echo "installing $GOVER"
-          curl -fsSL -o /tmp/go.tar.gz "https://go.dev/dl/${GOVER}.darwin-arm64.tar.gz"
+          # deps/rclone-mobile/go.mod pins `go 1.25.5` and its dependency
+          # go-json-experiment v0.0.0-20250813 was written against Go 1.25's
+          # experimental encoding/json/v2 (that is where json.SkipFunc and
+          # json.DiscardUnknownMembers live). Go 1.26 promoted jsonv2 and 1.27
+          # dropped the experiment aliases, so NEWER Go fails with
+          # "undefined: json.SkipFunc" — the newest release is the wrong one here.
+          #
+          # go.dev's live feed only advertises supported releases and no longer
+          # lists any 1.25.x, but retired versions stay downloadable; fall back
+          # to dl.google.com directly so this is not tied to the feed.
+          GOVER=go1.25.5
+          URL="https://go.dev/dl/${GOVER}.darwin-arm64.tar.gz"
+          if ! curl -fsSI "$URL" >/dev/null 2>&1; then
+            URL="https://dl.google.com/go/${GOVER}.darwin-arm64.tar.gz"
+          fi
+          echo "installing $GOVER from $URL"
+          curl -fsSL -o /tmp/go.tar.gz "$URL"
           rm -rf /tmp/go-sdk && mkdir -p /tmp/go-sdk
           tar -C /tmp/go-sdk --strip-components=1 -xzf /tmp/go.tar.gz
           echo "/tmp/go-sdk/bin" >> "$GITHUB_PATH"
           export PATH="/tmp/go-sdk/bin:$PATH"
           go version
           go env GOEXPERIMENT GOTOOLCHAIN
+          echo "toolchain OK"
 
       - name: Homebrew dependencies
         run: |
