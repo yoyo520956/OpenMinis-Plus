@@ -30,15 +30,19 @@
 //  first day — a baked list would show models that no longer exist and hide
 //  ones that just shipped. Only the GATEWAY is baked in; its contents are not.
 //
+//  Parsing is done with JSONSerialization on purpose: the response carries a
+//  per-protocol `api` object whose keys differ per model (chat-completions,
+//  live, transcriptions, images, videos), and a hand-written Codable shape
+//  would have to enumerate all of them or silently drop the field that decides
+//  whether a model is usable here.
+//
 
 import Foundation
 
 /// Identity of the built-in OpenCode free gateway.
 enum OpenCodeFreeProvider {
     /// The gateway's OpenAI-compatible base URL. Already carries `/v1`, so
-    /// `appendV1Suffix` must be false (Minis strips a trailing `/v1` and
-    /// re-appends it, which would work out the same, but being explicit keeps
-    /// the stored value honest).
+    /// `appendV1Suffix` must be false.
     static let baseURL = "https://opencode.ai/inference/openai/v1"
 
     /// OpenCode's anonymous-tier key.
@@ -59,11 +63,15 @@ enum OpenCodeFreeProvider {
     ///   - input AND output price both 0       drops everything paywalled
     enum Filter {
         static let chatType = "chat"
+        static let chatCompletionsKey = "chat-completions"
         static let recommendedAPI = "chat-completions"
+        static let baseURLKey = "base_url"
+        static let inputZero: Double = 0
+        static let outputZero: Double = 0
     }
 
     /// One model as advertised by the gateway.
-    struct GatewayModel: Codable, Hashable, Identifiable {
+    struct GatewayModel: Identifiable, Hashable {
         let id: String
         var name: String
         var contextLength: Int?
@@ -79,37 +87,6 @@ enum OpenCodeFreeProvider {
             if supportsReasoning { parts.append("推理") }
             if supportsTools { parts.append("工具") }
             return parts.isEmpty ? "免费" : "免费 · " + parts.joined(separator: " · ")
-        }
-    }
-
-    /// The decoded `/v1/models` envelope.
-    private struct ModelsResponse: Codable {
-        var data: [RawModel]
-        struct RawModel: Codable {
-            var id: String
-            var name: String?
-            var type: String?
-            var recommended_api: String?
-            var cost: Cost?
-            var limit: Limit?
-            var capabilities: Capabilities?
-            struct Cost: Codable {
-                var text: Modality?
-                struct Modality: Codable {
-                    var input: Price?
-                    var output: Price?
-                    struct Price: Codable {
-                        var price: Double?
-                    }
-                }
-            }
-            struct Limit: Codable { var context: Int? }
-            struct Capabilities: Codable {
-                var tools: Tools?
-                var reasoning: Reasoning?
-                struct Tools: Codable { var supported: Bool? }
-                struct Reasoning: Codable { var supported: Bool? }
-            }
         }
     }
 
@@ -129,42 +106,52 @@ enum OpenCodeFreeProvider {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,
               http.statusCode == 200,
-              let decoded = try? JSONDecoder().decode(ModelsResponse.self, from: data)
+              let root = try? JSONSerialization.jsonObject(with: data),
+              let dict = root as? [String: Any],
+              let rows = dict["data"] as? [[String: Any]]
         else { return [] }
 
         var out: [GatewayModel] = []
         var seen = Set<String>()
-        for raw in decoded.data {
-            guard !seen.contains(raw.id) else { continue }
-            if raw.type != Filter.chatType { continue }
-            if raw.recommended_api != Filter.recommendedAPI { continue }
-            guard let api = gatewayBase(raw) else { continue }
-            if api != baseURL { continue }
-            guard let input = raw.cost?.text?.input?.price,
-                  let output = raw.cost?.text?.output?.price,
-                  input == 0, output == 0
+        for row in rows {
+            guard let id = row["id"] as? String, !seen.contains(id) else { continue }
+
+            if (row["type"] as? String) != Filter.chatType { continue }
+            if (row["recommended_api"] as? String) != Filter.recommendedAPI { continue }
+
+            // api.chat-completions.base_url must be this gateway (grok's
+            // image/video families are served from inference/xai/v1).
+            guard let api = row["api"] as? [String: Any],
+                  let chat = api[Filter.chatCompletionsKey] as? [String: Any],
+                  (chat[Filter.baseURLKey] as? String) == baseURL
             else { continue }
-            seen.insert(raw.id)
+
+            // cost.text.{input,output}.price must both be 0. A missing or
+            // non-numeric price is treated as "not free", never as zero.
+            guard isFree(row["cost"]) else { continue }
+
+            seen.insert(id)
             out.append(GatewayModel(
-                id: raw.id,
-                name: raw.name ?? raw.id,
-                contextLength: raw.limit?.context,
-                supportsTools: raw.capabilities?.tools?.supported ?? false,
-                supportsReasoning: raw.capabilities?.reasoning?.supported ?? false
+                id: id,
+                name: (row["name"] as? String) ?? id,
+                contextLength: (row["limit"] as? [String: Any])?["context"] as? Int,
+                supportsTools: ((row["capabilities"] as? [String: Any])?["tools"] as? [String: Any])?["supported"] as? Bool ?? false,
+                supportsReasoning: ((row["capabilities"] as? [String: Any])?["reasoning"] as? [String: Any])?["supported"] as? Bool ?? false
             ))
         }
         // Stable order so the list does not reshuffle between refreshes.
         return out.sorted { $0.id < $1.id }
     }
 
-    /// `api.chat-completions.base_url` as the gateway spells it.
-    private static func gatewayBase(_ raw: ModelsResponse.RawModel) -> String? {
-        guard let blob = try? JSONEncoder().encode(raw),
-              let json = try? JSONSerialization.jsonObject(with: blob) as? [String: Any],
-              let api = json["api"] as? [String: Any],
-              let chat = api["chat-completions"] as? [String: Any],
-              let base = chat["base_url"] as? String
-        else { return nil }
-        return base
+    /// true only when both the input and the output text price decode as
+    /// numeric zero.
+    private static func isFree(_ cost: Any?) -> Bool {
+        guard let text = (cost as? [String: Any])?["text"] as? [String: Any] else { return false }
+        let input = (text["input"] as? [String: Any])?["price"] as? Double
+            ?? ((text["input"] as? [String: Any])?["price"] as? Int).map(Double.init)
+        let output = (text["output"] as? [String: Any])?["price"] as? Double
+            ?? ((text["output"] as? [String: Any])?["price"] as? Int).map(Double.init)
+        guard let input, let output else { return false }
+        return input == Filter.inputZero && output == Filter.outputZero
     }
 }

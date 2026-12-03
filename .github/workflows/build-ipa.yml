@@ -151,6 +151,9 @@ jobs:
         run: |
           set -e
           ARCHIVE="$RUNNER_TEMP/Minis.xcarchive"
+          # Log to a file first: `| tail -200` used to swallow the actual
+          # compiler error (Xcode emits thousands of note lines around each
+          # one), which made every Archive failure undiagnosable.
           xcodebuild archive \
             -project src/ios/Minis.xcodeproj \
             -scheme Minis \
@@ -163,7 +166,15 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            2>&1 | tail -200
+            > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              status=$?
+              echo "::error::xcodebuild archive failed (exit $status) — first errors below"
+              grep -nE 'error:' "$RUNNER_TEMP/archive.log" | head -40
+              echo "---- tail of log ----"
+              tail -60 "$RUNNER_TEMP/archive.log"
+              exit $status
+            }
+          grep -nE 'error:|warning: .*never' "$RUNNER_TEMP/archive.log" | head -20 || true
           mkdir -p Payload
           cp -R "$ARCHIVE/Products/Applications/Minis.app" Payload/
           zip -qr Minis-unsigned.ipa Payload
