@@ -580,6 +580,18 @@ extension AIChatViewModel {
             }
         }
 
+        // [feat-opencode-import] Capture the CURRENT content before this write lands, so
+        // the change can be reverted from the chat. Deliberately placed after every
+        // reject branch above: a write that was refused (read-only mount, dead
+        // mount, offload placeholder) has nothing to protect.
+        // capture() never throws and never fails the call — a snapshot is a safety
+        // net, not a precondition.
+        _ = SnapshotManager.shared.capture(
+            sourceTool: "file_write",
+            sessionId: sessionId,
+            targets: [SnapshotTarget(linuxPath: path, hostURL: hostURL)]
+        )
+
         // [T-filetool-io-offmain] Create the parent directory (if needed) and
         // write off the main thread with a timeout; an iCloud target is
         // written under file coordination. The directory is now created after
@@ -609,9 +621,19 @@ extension AIChatViewModel {
         }
         ensureFakefsMetadata(for: path, isDirectory: false)
 
+        // [feat-opencode-import] Best-effort post-write formatting. Runs only on a
+        // full write (appending to a file and then reformatting the whole thing
+        // is not what the caller asked for), and can never fail the call: the
+        // write has already landed.
+        var formatNote: String? = nil
+        if !appendMode {
+            formatNote = await formatAfterWrite(hostURL: hostURL, path: path, contentSize: contentData.count)
+        }
+
         let bytesWritten = contentData.count
         let action = appendMode ? "Appended" : "Wrote"
         var result = "\(action) to \(path) (\(bytesWritten) bytes)"
+        if let formatNote { result += formatNote }
         if let minisURL = linuxPathToMinisURL(path) {
             result += "\nminis_url: \(minisURL)"
         }
@@ -667,6 +689,15 @@ extension AIChatViewModel {
 
         let replaceAll = (dict["replace_all"] as? Bool) ?? false
 
+        // [feat-opencode-import] Same contract as a full write: snapshot the
+        // current content first so the edit is revertible, and a failure to
+        // snapshot is logged and ignored rather than blocking the edit.
+        _ = SnapshotManager.shared.capture(
+            sourceTool: "file_edit",
+            sessionId: sessionId,
+            targets: [SnapshotTarget(linuxPath: path, hostURL: hostURL)]
+        )
+
         // [T-filetool-io-offmain] Read, match/replace and write back off the
         // main thread, with a timeout. An iCloud file is downloaded first and
         // edited under one coordinated read+write. This String(contentsOf:)
@@ -699,6 +730,13 @@ extension AIChatViewModel {
         var result = "Edited \(path) (\(replacements), \(bytes) bytes)"
         if let note = fuzzyNote {
             result += " — \(note)"
+        }
+        // [feat-opencode-import] Best-effort post-edit formatting, same contract
+        // as after a full write: it can never fail the call, and it writes back
+        // only what it verified first. An edit that just broke the indentation
+        // of a JSON file is exactly the case this is here for.
+        if let note = await formatAfterWrite(hostURL: hostURL, path: path, contentSize: bytes) {
+            result += note
         }
         if let minisURL = linuxPathToMinisURL(path) {
             result += "\nminis_url: \(minisURL)"

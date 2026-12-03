@@ -67,6 +67,11 @@ final class MarkdownNSRenderer {
     var codeBlockAttachmentCache: [Int: CodeBlockAttachment] = [:]
     /// Content hashes for code blocks, keyed by sequential index.
     var codeBlockContentHashes: [Int: Int] = [:]
+    /// [feat-opencode-import] Diagrams, by the same sequential index as the code
+    /// blocks they replaced. Kept in its own map (not `codeBlockAttachmentCache`)
+    /// so a mermaid block and a code block at the same index can never be
+    /// confused for each other when a document is re-parsed mid-stream.
+    var mermaidAttachmentCache: [Int: MermaidDiagramAttachment] = [:]
     /// Reuse table attachments by content hash so the same table layout
     /// can be reused even when re-rendered in a different message slot
     /// or after the renderer was wiped for an unrelated reason.
@@ -128,6 +133,7 @@ final class MarkdownNSRenderer {
     func render(blocks: [BlockNode]) -> NSAttributedString {
         codeBlockIndex = 0
         tableIndex = 0
+        mermaidAttachmentCache.removeAll()
         let t0 = CFAbsoluteTimeGetCurrent()
         let tableCountBefore = tableAttachmentCache.count
 
@@ -297,6 +303,21 @@ final class MarkdownNSRenderer {
         let trimmed = content.hasSuffix("\n") ? String(content.dropLast()) : content
         let idx = codeBlockIndex
         codeBlockIndex += 1
+
+        // [feat-opencode-import] A ```mermaid (or ```mmd) fence becomes a rendered
+        // diagram instead of a code block. Its own attachment type rather than a
+        // mode on CodeBlockAttachment, so the code-block view (syntax
+        // highlighting, copy button, header) is never half-wired to an image.
+        // The index is still consumed so code-block caching stays aligned with
+        // the document, and the attachment is keyed by index so a streaming
+        // re-parse can reuse the object (its own render cache makes that cheap).
+        if let lang = parsedLang?.lowercased(), lang == "mermaid" || lang == "mmd" {
+            let attachment = mermaidAttachmentCache[idx] ?? MermaidDiagramAttachment(source: trimmed)
+            mermaidAttachmentCache[idx] = attachment
+            let result = NSMutableAttributedString(attachment: attachment)
+            result.addAttribute(.font, value: theme.baseFont, range: NSRange(location: 0, length: result.length))
+            return RenderedBlock(attributed: result, topMargin: 6, bottomMargin: 4, isBlockAttachment: true)
+        }
 
         var hasher = Hasher()
         hasher.combine(trimmed)

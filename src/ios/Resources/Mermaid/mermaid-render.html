@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: transparent;
+    -webkit-text-size-adjust: none;
+    overflow: hidden;
+  }
+  /* inline-block so the box shrink-wraps the diagram; the snapshot is cropped to
+     the measured size, so anything larger would be dead space in the image. */
+  #diagram {
+    display: inline-block;
+    background: transparent;
+  }
+  #diagram svg { display: block; }
+</style>
+<script src="mermaid.min.js"></script>
+</head>
+<body>
+<div id="diagram"></div>
+<script>
+/*
+ * [feat-opencode-import] Mermaid diagram renderer host page — the mermaid
+ * counterpart of KaTeX's katex-render.html, and deliberately built the same
+ * way: one offscreen WKWebView, JS renders, native snapshots.
+ *
+ * The diagram arrives as raw text (the body of a ```mermaid fence) and leaves
+ * as a measured size. Two decisions worth recording:
+ *
+ * 1. The background is transparent and the theme is chosen per-colour-scheme
+ *    (mermaid ships a real dark theme). KaTeX has to snapshot black-on-white
+ *    and then hand-invert the bitmap for dark mode; mermaid makes that
+ *    unnecessary, so no image post-processing happens on the native side.
+ *
+ * 2. securityLevel is 'loose', not the default. A mermaid diagram uses
+ *    htmlLabels, and 'strict' strips the labels it cannot sanitise, which
+ *    breaks otherwise-valid flowcharts without saying so. The source here is
+ *    the model's own output inside the user's own chat — not third-party HTML
+ *    from a web page — so the sanitising that 'strict' buys is not worth the
+ *    silent breakage.
+ */
+var renderCounter = 0;
+
+function post(width, height, error) {
+  window.webkit.messageHandlers.diagramRendered.postMessage({
+    width: width, height: height, error: error
+  });
+}
+
+function renderDiagram(source, isDark, fontSize, maxWidth) {
+  renderCounter += 1;
+  var id = 'mmd-' + renderCounter;
+  try {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: isDark ? 'dark' : 'default',
+      securityLevel: 'loose',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif',
+      themeVariables: {
+        background: 'transparent',
+        fontSize: fontSize + 'px',
+        fontFamily: '-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif'
+      }
+    });
+  } catch (initErr) {
+    // A failed initialize is not fatal: mermaid keeps its previous config.
+  }
+
+  mermaid.render(id, source).then(function (result) {
+    var host = document.getElementById('diagram');
+    host.innerHTML = result.svg;
+    var svg = host.querySelector('svg');
+    if (!svg) {
+      post(0, 0, 'mermaid produced no <svg> (unsupported diagram?)');
+      return;
+    }
+    // Clamp to the available width. The SVG scales through its viewBox, so
+    // setting a smaller style width keeps the aspect ratio correct — only an
+    // over-wide diagram would otherwise force the WKWebView (and the snapshot,
+    // and the cached bitmap) to enormous sizes.
+    var naturalW = svg.getBoundingClientRect().width || 0;
+    var naturalH = svg.getBoundingClientRect().height || 0;
+    if (naturalW > maxWidth && maxWidth > 0) {
+      var k = maxWidth / naturalW;
+      svg.style.width = maxWidth + 'px';
+      svg.style.height = Math.round(naturalH * k) + 'px';
+    }
+    // Fonts last: measuring before the system font resolves reports a box
+    // sized for the fallback face, and the snapshot is cropped to that.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measure(); });
+    } else {
+      measure();
+    }
+    function measure() {
+      var rect = svg.getBoundingClientRect();
+      var w = Math.ceil(rect.width);
+      var h = Math.ceil(rect.height);
+      if (w < 3 || h < 3) {
+        post(0, 0, 'rendered diagram is empty (unsupported mermaid syntax?)');
+        return;
+      }
+      post(w, h, null);
+    }
+  }).catch(function (err) {
+    var msg = (err && err.message) ? err.message : String(err);
+    post(0, 0, msg);
+  });
+}
+</script>
+</body>
+</html>
