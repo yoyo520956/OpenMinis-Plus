@@ -204,6 +204,18 @@ extension AIChatViewModel {
         var toolPageURL: String?
         var cancelledHere = false
 
+        // MARK: Permission gate
+        //
+        // Every tool call passes through here, so this is the one place the
+        // three tiers can be enforced. It sits AFTER the cancellation
+        // pre-check (a stopped run must not be held up waiting for an approval)
+        // and BEFORE the loop detector (a denied call still consumes a loop
+        // sample, which is what stops a model retrying the same blocked tool
+        // forever).
+        if let gated = await permissionGateOutcome(tu: tu, blockIdx: blockIdx) {
+            return gated
+        }
+
         // Loop-detector pre-check: short-circuit when the model is stuck
         // in a runaway pattern (unknown tool spam, no-progress polling, etc).
         let loopPreCheck = toolLoopDetector.check(toolName: tu.name, params: tu.args)
@@ -1547,3 +1559,125 @@ enum BatchToolOrder {
     }
 }
 // END BatchToolOrder
+
+// MARK: - Permission gate implementation
+
+extension AIChatViewModel {
+    /// Enforce the active permission tier for one tool call.
+    ///
+    /// Returns `nil` when the call may proceed, or a synthetic outcome that is
+    /// already shaped like the real one (so the model still gets a paired
+    /// tool_result and history stays well-formed) when it may not.
+    ///
+    /// The three tiers:
+    ///   - plan: mutating calls are refused with an explanation that tells the
+    ///     model what to do instead. Read-only calls pass, so the agent can
+    ///     still investigate before proposing.
+    ///   - act:  mutating calls wait for the user. Read-only calls pass.
+    ///   - yolo: everything passes.
+    func permissionGateOutcome(
+        tu: StreamResult.ToolEntry,
+        blockIdx: Int
+    ) async -> ToolExecOutcome? {
+        let effects = ToolClassification.sideEffects(of: tu.name)
+
+        // Read-only tools are never gated — not even in Plan Mode, where the
+        // agent is expected to look around before it writes a plan.
+        guard !effects.isEmpty else { return nil }
+
+        let store = PermissionModeStore.shared
+        switch store.mode {
+        case .yolo:
+            return nil
+        case .plan:
+            return refusalOutcome(tu: tu, blockIdx: blockIdx,
+                                  text: ToolClassification.planModeRefusal(toolName: tu.name))
+        case .act:
+            // A cancelled run must not be held waiting for an approval.
+            if Task.isCancelled || userDidCancel { return nil }
+
+            let preview = ToolCallPreview.describe(toolName: tu.name, args: tu.args)
+            let decision = await store.requestApproval(
+                id: tu.id,
+                toolName: tu.name,
+                preview: preview,
+                effects: effects
+            )
+            if decision.approved { return nil }
+            return refusalOutcome(
+                tu: tu, blockIdx: blockIdx,
+                text: "用户拒绝了这次「\(tu.name)」调用，所以没有执行。\n\n如果你认为这一步是必要的，向用户说明原因再询问是否重新允许；如果可以绕过，就换一条不触碰这个操作的路。"
+            )
+        }
+    }
+
+    /// Build the synthetic "did not run" outcome, matching the shape the real
+    /// handlers produce so downstream code (history, ordering, snapshots) needs
+    /// no special case for a blocked call.
+    private func refusalOutcome(
+        tu: StreamResult.ToolEntry,
+        blockIdx: Int,
+        text: String
+    ) -> AIChatViewModel.ToolExecOutcome? {
+        if blockIdx < messages.count, blockIdx < messages[blockIdx].blocks.count {
+            messages[blockIdx].blocks[blockIdx].toolStatus = .completed
+            messages[blockIdx].blocks[blockIdx].content = text
+        }
+        let snap = ToolSnapshot(type: .text, text: text, mediaRef: nil, duration: nil)
+        let item = ToolSnapshotItem(
+            id: tu.id, toolName: tu.name, snapshot: snap,
+            mediaResolver: await ChatStore.shared.mediaFileURLResolver()
+        )
+        return ToolExecOutcome(
+            toolId: tu.id, toolName: tu.name,
+            resultPart: .toolResult(id: tu.id, name: tu.name, content: text, isError: false),
+            snapshotEntry: (toolName: tu.name, snapshot: snap),
+            snapshotItem: item,
+            cancelled: false
+        )
+    }
+}
+
+/// One-line, human-readable description of a tool call for the approval card.
+///
+/// Deliberately short and stable: the card is a decision aid, not a diff
+/// viewer, and it has to be readable at a glance while a command is waiting.
+enum ToolCallPreview {
+    static func describe(toolName: String, args: [String: Any]) -> String {
+        switch toolName {
+        case "file_write", "file_edit":
+            return shortPath(str(args["path"]))
+        case "file_read":
+            return shortPath(str(args["path"]))
+        case "shell_execute", "shell_session":
+            return truncate(str(args["command"]), 120)
+        case "browser_use":
+            var s = truncate(str(args["action"]), 40)
+            if let url = str(args["url"]), !url.isEmpty { s += " · " + truncate(url, 60) }
+            return s
+        case "git_commit", "git_branch", "git_checkout", "git_stage", "git_reset":
+            var s = toolName
+            if let m = str(args["message"]), !m.isEmpty { s += " · " + truncate(m, 60) }
+            return s
+        default:
+            if toolName.hasPrefix("mcp_") { return toolName }
+            let title = str(args["tool_title"])
+            return title.isEmpty ? toolName : "\(toolName) · \(truncate(title, 60))"
+        }
+    }
+
+    private static func str(_ v: Any?) -> String {
+        (v as? String) ?? ""
+    }
+
+    /// Keep the tail of a path (the part a reader recognises) rather than the
+    /// full sandbox prefix.
+    private static func shortPath(_ p: String) -> String {
+        guard !p.isEmpty else { return "（未提供路径）" }
+        return truncate(p, 100)
+    }
+
+    private static func truncate(_ s: String, _ n: Int) -> String {
+        s.count <= n ? s : String(s.prefix(n)) + "…"
+    }
+}

@@ -772,6 +772,12 @@ struct AIChatView: View {
         // under the navigation bar. Outside NavBarStyleModifier on purpose:
         // on iOS 26 that modifier lets the content run up behind the bar, so
         // an inset placed inside it would sit behind the bar too (y = 0). Out
+        // [T-permissions-folders] Act Mode's approval sheet. Presented from the
+        // chat root so it covers the whole conversation, and driven by store
+        // state rather than by whichever tool call arrived first — with several
+        // tools in flight, that is what keeps a single sheet alive instead of
+        // stacking one per call.
+        .toolApprovalPresenter()
         // here the safe area's top IS the bar's bottom. The list is told the
         // banner's height (iOS 26 only; see `extraTopInset`) so it starts
         // below it. The banner observes the job registry and ticks in its own

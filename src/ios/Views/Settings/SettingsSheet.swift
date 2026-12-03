@@ -169,6 +169,24 @@ struct SettingsSheet: View {
                                 .background(.purple, in: Circle())
                         }
                     }
+                    // [T-permissions-folders] Permissions & Folders: the
+                    // autonomy tier (Plan / Act / YOLO) and the extra
+                    // directories attached from Files. Placed in Agent Runtime
+                    // because both change how much the agent can do, next to the
+                    // tool surface it acts through.
+                    NavigationLink {
+                        AgentPermissionsSettingsView()
+                    } label: {
+                        Label {
+                            Text("权限与文件夹")
+                        } icon: {
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(.white)
+                                .frame(width: 21, height: 21)
+                                .background(.indigo, in: Circle())
+                        }
+                    }
                     NavigationLink {
                         MCPIntegrationsView()
                     } label: {
