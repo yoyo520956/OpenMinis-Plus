@@ -521,7 +521,6 @@
 		E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VMA0015 /* AIChatViewModel+MemoryTools.swift */; };
 		E5FM0005 /* AIChatViewModel+FormatterTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FM0015 /* AIChatViewModel+FormatterTools.swift */; };
 		E5MR0005 /* MermaidDiagramRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5MR0015 /* MermaidDiagramRenderer.swift */; };
-		E5MA0005 /* MermaidDiagramAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5MA0015 /* MermaidDiagramAttachment.swift */; };
 		E5VWS0005 /* AIChatViewModel+WebSearchTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */; };
 		E5VG00005 /* AIChatViewModel+GitTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5VG00015 /* AIChatViewModel+GitTools.swift */; };
 		E5ID0005 /* AIChatViewModel+InstructionDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5ID0015 /* AIChatViewModel+InstructionDiscovery.swift */; };
@@ -3233,7 +3232,6 @@
 				E5VMA0005 /* AIChatViewModel+MemoryTools.swift in Sources */,
 				E5FM0005 /* AIChatViewModel+FormatterTools.swift in Sources */,
 				E5MR0005 /* MermaidDiagramRenderer.swift in Sources */,
-				E5MA0005 /* MermaidDiagramAttachment.swift in Sources */,
 				E5VWS0005 /* AIChatViewModel+WebSearchTools.swift in Sources */,
 				E5VG00005 /* AIChatViewModel+GitTools.swift in Sources */,
 				E5ID0005 /* AIChatViewModel+InstructionDiscovery.swift in Sources */,
