@@ -49,10 +49,16 @@ struct ProviderInstancesView: View {
                                 // position for Delete. `allowsFullSwipe: false`
                                 // so a long swipe cannot delete a provider (and
                                 // its keys) without the confirmation below.
-                                Button(role: .destructive) {
-                                    pendingDeleteInstance = instance
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                                //
+                                // System providers (the built-in OpenCode free
+                                // gateway) offer no Delete at all — not a
+                                // disabled one, so there is nothing to discover.
+                                if !instance.isSystemInstance {
+                                    Button(role: .destructive) {
+                                        pendingDeleteInstance = instance
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
                                 }
                                 Button {
                                     editingInstanceId = instance.id

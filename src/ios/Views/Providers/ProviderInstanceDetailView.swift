@@ -448,9 +448,14 @@ struct ProviderInstanceDetailView: View {
             }
 
             // MARK: Danger Zone
-            Section {
-                Button("Delete Provider", role: .destructive) {
-                    showDeleteConfirm = true
+            // System providers (the built-in OpenCode free gateway) have no
+            // Danger Zone: there is nothing the user should edit or remove, and
+            // the literal gateway key must not be overwritten by accident.
+            if !instance.isSystemInstance {
+                Section {
+                    Button("Delete Provider", role: .destructive) {
+                        showDeleteConfirm = true
+                    }
                 }
             }
         }

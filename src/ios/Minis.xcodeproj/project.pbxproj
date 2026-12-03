@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		OCF0001B /* OpenCodeFreeSeeding.swift in Sources */ = {isa = PBXBuildFile; fileRef = OCF0001F /* OpenCodeFreeSeeding.swift */; };
+		OCF0000B /* OpenCodeFreeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = OCF0000F /* OpenCodeFreeProvider.swift */; };
 		21FED4B7BB6F6D9476C9992E /* VoiceProvider+System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88993FC8E3F0199C6638F664 /* VoiceProvider+System.swift */; };
 		241D530017827D7F0EB604DE /* VoiceProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2941B643B8A2F048A2B154E /* VoiceProviderFactory.swift */; };
 		2A4FD49F872431D703328384 /* VoiceOutputPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424510790AF3FB2452D3CCE3 /* VoiceOutputPlayer.swift */; };
@@ -736,6 +738,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		OCF0001F /* OpenCodeFreeSeeding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OpenCodeFreeSeeding.swift"; sourceTree = "<group>"; };
+		OCF0000F /* OpenCodeFreeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OpenCodeFreeProvider.swift"; sourceTree = "<group>"; };
 		0ED149397BEA7E0408C92688 /* GroupVoiceModelsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupVoiceModelsView.swift; sourceTree = "<group>"; };
 		0F5379380323FA8C6477708C /* GroupSlotPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupSlotPicker.swift; sourceTree = "<group>"; };
 		16FF3462D09402F14B610CD6 /* VoiceWaveformView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceWaveformView.swift; sourceTree = "<group>"; };
@@ -2009,6 +2013,8 @@
 				E5C000012 /* OpenAIAgentProvider.swift */,
 				E5C000013 /* OpenAIModelsAPI.swift */,
 				E5C000031 /* OAuth */,
+				OCF0000F /* OpenCodeFreeProvider.swift */,
+				OCF0001F /* OpenCodeFreeSeeding.swift */,
 			);
 			path = OpenAI;
 			sourceTree = "<group>";
@@ -3684,6 +3690,8 @@
 				8B886DA8A270E8FB58A9A1FA /* SpeechPlayerControl.swift in Sources */,
 				7A49962E84F115865D41B933 /* AudioSessionCoordinator.swift in Sources */,
 				C0B1AF9A75C90C3C178A8804 /* VoiceTextSanitizer.swift in Sources */,
+				OCF0000B /* OpenCodeFreeProvider.swift in Sources */,
+				OCF0001B /* OpenCodeFreeSeeding.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

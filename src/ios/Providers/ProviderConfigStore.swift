@@ -298,6 +298,7 @@ final class ProviderConfigStore: ObservableObject {
         self.lastSavedSnapshot = self.config
         if loaded.degradation == .none {
             ensureVoiceTemplateModels()
+            ensureBuiltinProviders()
         } else {
             registerDegradedRecovery()
         }
@@ -373,6 +374,7 @@ final class ProviderConfigStore: ObservableObject {
                                       after: deduped.modelGroups, detail: "stage=init json-vs-db")
                 self.config = deduped
                 self.lastSavedSnapshot = deduped
+                ensureBuiltinProviders()
                 // [T-provider-entry-composite-key] Build the legacyUuid map from
                 // the local entries (each entry's random uuid → its composite
                 // key), then normalize any group/binding/agent-loop reference
@@ -1072,6 +1074,28 @@ final class ProviderConfigStore: ObservableObject {
     /// Adds new entries introduced in template updates and removes stale ones
     /// that no longer exist in the template (e.g. the old generic "seed-tts-2.0"
     /// Doubao entry replaced by per-speaker entries in 502a0854).
+    /// Seed the providers Minis ships with (currently the OpenCode free
+    /// gateway) so they are present the first time the app opens, and repair
+    /// them if a carried-over config lost their endpoint. Idempotent: runs on
+    /// every store init, so deleting the config or reinstalling cannot lose it.
+    ///
+    /// Deliberately does NOT seed any model list — the OpenCode catalogue
+    /// churns (45 of the 55 ever-free models are already deprecated), so a baked
+    /// list would show models that no longer exist on day one. Models come from
+    /// the gateway at fetch time instead.
+    func ensureBuiltinProviders() {
+        var instances = config.instances
+        guard OpenCodeFreeSeeding.apply(to: &instances) else {
+            OpenCodeFreeSeeding.ensureAPIKey()
+            return
+        }
+        config.instances = instances
+        OpenCodeFreeSeeding.ensureAPIKey()
+        lastSavedSnapshot = config
+        save()
+        logger.info("ensureBuiltinProviders: seeded OpenCode free gateway")
+    }
+
     func ensureVoiceTemplateModels() {
         var changed = false
         for instance in config.instances {
@@ -1200,6 +1224,14 @@ final class ProviderConfigStore: ObservableObject {
     }
 
     func removeInstance(_ instanceId: String) {
+        // System instances (the built-in OpenCode free gateway) are not the
+        // user's to remove. Guard here rather than only in the UI so a missed
+        // swipe action, a stale view, or a future entry point cannot delete a
+        // built-in provider the app is expected to ship with.
+        if let inst = config.instances.first(where: { $0.id == instanceId }), inst.isSystemInstance {
+            logger.info("removeInstance: refused system instance \(instanceId.prefix(8))")
+            return
+        }
         // Collect entry UUIDs to remove from groups before deleting entries
         let removedEntryIds = Set(config.modelEntries.filter { $0.providerInstanceId == instanceId }.map(\.id))
         // Capture groups that go empty as a side effect of this removal so we
