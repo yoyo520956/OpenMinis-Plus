@@ -742,13 +742,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		PMD0005F /* ToolApprovalSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Chat/ToolApprovalSheet.swift"; sourceTree = "<group>"; };
-		PMD0004F /* AgentPermissionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Settings/AgentPermissionsSettingsView.swift"; sourceTree = "<group>"; };
-		PMD0002F /* PermissionModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/PermissionModeStore.swift"; sourceTree = "<group>"; };
-		PMD0001F /* ToolClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/ToolClassification.swift"; sourceTree = "<group>"; };
-		PMD0000F /* AgentPermissionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/AgentPermissionMode.swift"; sourceTree = "<group>"; };
-		OCF0001F /* OpenCodeFreeSeeding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Providers/OpenCodeFreeProvider/OpenCodeFreeSeeding.swift"; sourceTree = "<group>"; };
-		OCF0000F /* OpenCodeFreeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Providers/OpenCodeFreeProvider/OpenCodeFreeProvider.swift"; sourceTree = "<group>"; };
+		PMD0005F /* ToolApprovalSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Chat/ToolApprovalSheet.swift"; sourceTree = "SOURCE_ROOT"; };
+		PMD0004F /* AgentPermissionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Views/Settings/AgentPermissionsSettingsView.swift"; sourceTree = "SOURCE_ROOT"; };
+		PMD0002F /* PermissionModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/PermissionModeStore.swift"; sourceTree = "SOURCE_ROOT"; };
+		PMD0001F /* ToolClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/ToolClassification.swift"; sourceTree = "SOURCE_ROOT"; };
+		PMD0000F /* AgentPermissionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent/Permissions/AgentPermissionMode.swift"; sourceTree = "SOURCE_ROOT"; };
+		OCF0001F /* OpenCodeFreeSeeding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Providers/OpenCodeFreeProvider/OpenCodeFreeSeeding.swift"; sourceTree = "SOURCE_ROOT"; };
+		OCF0000F /* OpenCodeFreeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Providers/OpenCodeFreeProvider/OpenCodeFreeProvider.swift"; sourceTree = "SOURCE_ROOT"; };
 		0ED149397BEA7E0408C92688 /* GroupVoiceModelsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupVoiceModelsView.swift; sourceTree = "<group>"; };
 		0F5379380323FA8C6477708C /* GroupSlotPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GroupSlotPicker.swift; sourceTree = "<group>"; };
 		16FF3462D09402F14B610CD6 /* VoiceWaveformView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceWaveformView.swift; sourceTree = "<group>"; };
