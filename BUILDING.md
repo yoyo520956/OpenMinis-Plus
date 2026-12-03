@@ -80,7 +80,7 @@ without setting this.
 | Metal Toolchain | `xcodebuild -downloadComponent MetalToolchain` — recent Xcode ships it as a separate component |
 | Homebrew packages | `brew install ninja llvm libarchive pkg-config` |
 | Python 3 + Meson | `pip3 install meson` |
-| Go | **1.25.5+** (官方 tarball 优先，brew 的 go 版本常滞后) |
+| Go | 最新稳定版（**不要锁定 1.25**，它已 retired; feed 里已无 1.25.x）；官方 tarball 优先，brew 的 go 版本常滞后 |
 | Go experiment | `GOEXPERIMENT=jsonv2`（rclone v1.75 依赖 go-json-experiment） |
 | **LLD** | `brew install lld` — **required on macOS**, see below |
 

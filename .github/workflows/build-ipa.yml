@@ -23,8 +23,14 @@ jobs:
       # rclone v1.75 pulls go-json-experiment, which aliases stdlib
       # encoding/json/v2. Those symbols (json.SkipFunc, DiscardUnknownMembers)
       # only exist under the jsonv2 experiment before it goes stable, so the
-      # experiment has to be on for anything that compiles Go here.
+      # experiment has to be on for anything that compiles Go here. It is a
+      # no-op from Go 1.26 on, where jsonv2 is stable.
       GOEXPERIMENT: jsonv2
+      # deps/rclone-mobile/go.mod still pins `go 1.25.5`, but that release is
+      # retired. GOTOOLCHAIN=local tells the current Go to build the module
+      # regardless, instead of trying to download a 1.25.5 toolchain that no
+      # longer exists.
+      GOTOOLCHAIN: local
     steps:
       - name: Toolchain report
         run: |
@@ -69,21 +75,21 @@ jobs:
           xcodebuild -downloadComponent MetalToolchain || true
           xcrun -sdk iphoneos metal --version || echo "WARN: metal component unavailable"
 
-      - name: Go 1.25.5+
+      - name: Go (latest stable)
         run: |
           set -e
-          # deps/rclone-mobile/go.mod pins `go 1.25.5`, and Homebrew lags behind.
-          # Take the newest 1.25.x (.patch releases do exist) from the official
-          # feed instead of trusting brew, and refuse to continue if it is too
-          # old — a silently-older Go shows up much later as jsonv2 symbol
-          # errors inside go-json-experiment.
+          # deps/rclone-mobile/go.mod once pinned `go 1.25.5`, but Go 1.25 is
+          # long retired: go.dev's feed no longer lists any 1.25.x (newest are
+          # 1.27.x / 1.26.x). Install the newest stable release instead — it is
+          # backward compatible, and jsonv2 (the experiment rclone v1.75 needs)
+          # is stable from Go 1.26 on, so GOEXPERIMENT becomes a harmless no-op.
           GOVER="$(curl -fsSL 'https://go.dev/dl/?mode=json' | python3 -c "
           import json,sys
           ws=json.load(sys.stdin)
-          ok=[w for w in ws if w['version'].startswith('go1.25.') and not w.get('stable') is False]
+          ok=[w for w in ws if w.get('stable')]
           print(ok[0]['version'] if ok else '')
           ")"
-          if [ -z "$GOVER" ]; then echo "ERROR: no suitable Go found in feed"; exit 1; fi
+          if [ -z "$GOVER" ]; then echo "ERROR: no stable Go in feed"; exit 1; fi
           echo "installing $GOVER"
           curl -fsSL -o /tmp/go.tar.gz "https://go.dev/dl/${GOVER}.darwin-arm64.tar.gz"
           rm -rf /tmp/go-sdk && mkdir -p /tmp/go-sdk
@@ -91,11 +97,7 @@ jobs:
           echo "/tmp/go-sdk/bin" >> "$GITHUB_PATH"
           export PATH="/tmp/go-sdk/bin:$PATH"
           go version
-          case "$(go version | awk '{print $3}' | sed 's/^go//')" in
-            1.25.[5-9]|1.25.1[0-9]|1.26*|1.2[7-9]*) echo "toolchain OK" ;;
-            *) echo "ERROR: toolchain still too old"; exit 1 ;;
-          esac
-          go env GOEXPERIMENT
+          go env GOEXPERIMENT GOTOOLCHAIN
 
       - name: Homebrew dependencies
         run: |
