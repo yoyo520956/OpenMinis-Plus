@@ -147,6 +147,24 @@ jobs:
           xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis \
             -showBuildSettings | grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" | head -4
 
+      - name: xcconfig (from example)
+        run: |
+          set -e
+          CD="src/ios/Configs"
+          # pbxproj's baseConfigurationReference points at
+          # Configs/ProviderCustomization.xcconfig, but the repo ships only
+          # ProviderCustomization.xcconfig.example — xcodebuild aborts with
+          # "Unable to open base configuration reference file" before it
+          # compiles a single file. The example is an EMPTY template (every
+          # value documented as "leaving empty is allowed for building"), so
+          # copying it is safe and holds no credentials.
+          if [ ! -f "$CD/ProviderCustomization.xcconfig" ]; then
+            cp "$CD/ProviderCustomization.xcconfig.example" "$CD/ProviderCustomization.xcconfig"
+            echo "created $CD/ProviderCustomization.xcconfig from example (empty values)"
+          else
+            echo "existing $CD/ProviderCustomization.xcconfig kept"
+          fi
+
       - name: Archive
         run: |
           set -e
