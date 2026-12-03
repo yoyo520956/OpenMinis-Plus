@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		PMD0005B /* ToolApprovalSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0005F /* ToolApprovalSheet.swift */; };
 		PMD0004B /* AgentPermissionsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0004F /* AgentPermissionsSettingsView.swift */; };
-		PMD0003B /* SecondaryFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0003F /* SecondaryFolders.swift */; };
 		PMD0002B /* PermissionModeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0002F /* PermissionModeStore.swift */; };
 		PMD0001B /* ToolClassification.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0001F /* ToolClassification.swift */; };
 		PMD0000B /* AgentPermissionMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = PMD0000F /* AgentPermissionMode.swift */; };
@@ -746,7 +745,6 @@
 /* Begin PBXFileReference section */
 		PMD0005F /* ToolApprovalSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ToolApprovalSheet.swift"; sourceTree = "<group>"; };
 		PMD0004F /* AgentPermissionsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentPermissionsSettingsView.swift"; sourceTree = "<group>"; };
-		PMD0003F /* SecondaryFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SecondaryFolders.swift"; sourceTree = "<group>"; };
 		PMD0002F /* PermissionModeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PermissionModeStore.swift"; sourceTree = "<group>"; };
 		PMD0001F /* ToolClassification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ToolClassification.swift"; sourceTree = "<group>"; };
 		PMD0000F /* AgentPermissionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentPermissionMode.swift"; sourceTree = "<group>"; };
@@ -2030,7 +2028,6 @@
 				PMD0000F /* AgentPermissionMode.swift */,
 				PMD0001F /* ToolClassification.swift */,
 				PMD0002F /* PermissionModeStore.swift */,
-				PMD0003F /* SecondaryFolders.swift */,
 				PMD0004F /* AgentPermissionsSettingsView.swift */,
 				PMD0005F /* ToolApprovalSheet.swift */,
 			);
@@ -3713,7 +3710,6 @@
 				PMD0000B /* AgentPermissionMode.swift in Sources */,
 				PMD0001B /* ToolClassification.swift in Sources */,
 				PMD0002B /* PermissionModeStore.swift in Sources */,
-				PMD0003B /* SecondaryFolders.swift in Sources */,
 				PMD0004B /* AgentPermissionsSettingsView.swift in Sources */,
 				PMD0005B /* ToolApprovalSheet.swift in Sources */,
 			);

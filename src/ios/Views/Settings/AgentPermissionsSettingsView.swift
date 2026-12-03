@@ -11,23 +11,20 @@
 //       tool in this family exposes (Cline's "YOLO Mode", Codex CLI's
 //       --dangerously-bypass-approvals-and-sandbox, Claude Code's
 //       --dangerously-skip-permissions, OpenCode's --auto, Aider's --yes-always);
-//    2. Secondary Folders — extra directories attached from Files, read/write
-//       only, with their rules and skills deliberately NOT loaded.
+//    2. attached folders — a pointer to the mount system that already exists,
+//       plus the reference card that explains the three "folder" words that get
+//       mixed up constantly.
 //
-//  The look follows the rest of Settings: grouped list, a 21pt circular tinted
-//  glyph per section header, native Section insets.
+//  The look follows the rest of Settings: grouped list, a tinted glyph per
+//  section header, native Section insets.
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 // MARK: - Permissions & Folders
 
 struct AgentPermissionsSettingsView: View {
     @StateObject private var store = PermissionModeStore.shared
-    @StateObject private var folders = SecondaryFoldersStore.shared
-    @State private var showFolderPicker = false
-    @State private var attachError: String?
 
     var body: some View {
         List {
@@ -38,21 +35,6 @@ struct AgentPermissionsSettingsView: View {
         }
         .navigationTitle("权限与文件夹")
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(
-            isPresented: $showFolderPicker,
-            allowedContentTypes: [UTType.folder],
-            allowsMultipleSelection: false
-        ) { result in
-            handleFolderPick(result)
-        }
-        .alert("无法附加文件夹", isPresented: Binding(
-            get: { attachError != nil },
-            set: { if !$0 { attachError = nil } }
-        )) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text(attachError ?? "")
-        }
     }
 
     // MARK: Permission tier
@@ -107,7 +89,6 @@ struct AgentPermissionsSettingsView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            // Matches the tinted-glyph header used by the other Settings pages.
             SettingsSectionHeader(title: "AI 权限档位", symbol: "lock.shield.fill", tint: .indigo)
         } footer: {
             Text("档位决定 AI 能不能替你改文件、跑命令。可以随时切换，切换后立即生效。")
@@ -140,49 +121,40 @@ struct AgentPermissionsSettingsView: View {
         // consequence of the choice above, not as another setting.
     }
 
-    // MARK: Secondary folders
+    // MARK: Folders
 
+    /// Points at the feature that already does this rather than reimplementing
+    /// it. Mounted folders are bind-mounted at /var/minis/mounts/<name>, appear
+    /// in the iSH namespace and in Browse Files, are reachable from the shell,
+    /// and already carry a per-mount allow-write switch. An earlier version of
+    /// this screen collected its own bookmarks and could reach none of that, so
+    /// it was dropped in favour of the working one.
     private var foldersSection: some View {
         Section {
-            if folders.folders.isEmpty {
-                Text("还没有附加文件夹")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(folders.folders) { folder in
-                    HStack(spacing: 12) {
-                        Image(systemName: "folder.fill")
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background(.blue, in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(folder.name)
-                                .font(.body)
-                                .foregroundStyle(.primary)
-                            Text(folder.displayPath)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
-                                .truncationMode(.middle)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 3)
-                }
-                .onDelete { folders.detach(id: folders.folders[$0].id) }
-            }
-
-            Button {
-                showFolderPicker = true
+            NavigationLink {
+                MountedFoldersSettingsView()
             } label: {
-                Label("附加文件夹…", systemImage: "plus")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.blue)
+                HStack(spacing: 12) {
+                    Image(systemName: "folder.badge.gearshape")
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(.blue, in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("挂载外部文件夹")
+                            .font(.body)
+                            .foregroundStyle(.primary)
+                        Text("从「文件」App 选目录，AI 就能读写它")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 3)
             }
         } header: {
             SettingsSectionHeader(title: "附加文件夹", symbol: "folder.badge.plus", tint: .blue)
         } footer: {
-            Text("从「文件」App 选择目录，AI 就能读写它。附加的目录只开放读写，不会自动加载里面的规则和技能。")
+            Text("挂载后出现在 /var/minis/mounts/<名称>，AI 可直接读写，也能在 shell 里用。挂载的目录只开放读写，不会自动加载里面的规则和技能。最多同时挂 10 个。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -205,7 +177,7 @@ struct AgentPermissionsSettingsView: View {
                 conceptRow(
                     symbol: "folder.badge.gearshape",
                     tint: .blue,
-                    term: "附加文件夹",
+                    term: "附加文件夹 / 挂载",
                     detail: "挂进来的其他目录，只能读写，不自动加载规则和技能。"
                 )
                 conceptRow(
@@ -251,25 +223,6 @@ struct AgentPermissionsSettingsView: View {
         case .plan: return .indigo
         case .act:  return .blue
         case .yolo: return .red       // danger colour only, never a mode name
-        }
-    }
-
-    private func handleFolderPick(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let url = urls.first else {
-                attachError = "没有选择任何文件夹。"
-                return
-            }
-            // The picker hands over a security-scoped URL; the store takes the
-            // scope from here and calls stop itself.
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            if folders.attach(url) == nil {
-                attachError = "这个文件夹无法被记住（可能是 iCloud 占位文件，还没下载到本机）。请先在「文件」App 里把它下载下来，再附加。"
-            }
-        case .failure(let error):
-            attachError = error.localizedDescription
         }
     }
 }
