@@ -59,6 +59,7 @@ static NSString *const AOJITEnabledDefaultsKey = @"aojitEnabled";
 #import "VisionOffload.h"
 #import "OpenOffload.h"
 #import "ClipboardOffload.h"
+#import "WQFilesOffload.h"
 #import "HealthKitOffload.h"
 #import "PhotosOffload.h"
 #import "MapsOffload.h"
@@ -1403,6 +1404,7 @@ static void handle_process_exit(struct task *task, int code) {
     vision_offload_register();
     open_offload_register();
     clipboard_offload_register();
+    wqfiles_offload_register();
     healthkit_offload_register();
     photos_offload_register();
     maps_offload_register();

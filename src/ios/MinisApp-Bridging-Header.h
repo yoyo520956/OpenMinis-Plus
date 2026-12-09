@@ -34,6 +34,7 @@
 #import "VisionOffload.h"
 #import "OpenOffload.h"
 #import "ClipboardOffload.h"
+#import "WQFilesOffload.h"
 #import "AlarmOffload.h"
 
 // Auto Touch (debug-only simulated touch/scroll/input)

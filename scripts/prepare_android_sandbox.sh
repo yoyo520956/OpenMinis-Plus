@@ -18,8 +18,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 ASSETS_DIR="$PROJECT_ROOT/src/android/app/src/main/assets"
 
-ALPINE_VERSION="3.21"
-ALPINE_RELEASE="3.21.3"
+ALPINE_VERSION="3.24"
+ALPINE_RELEASE="3.24.4"
 ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/v${ALPINE_VERSION}/releases/aarch64/alpine-minirootfs-${ALPINE_RELEASE}-aarch64.tar.gz"
 
 mkdir -p "$ASSETS_DIR"
