@@ -133,7 +133,7 @@ jobs:
 
       - name: Fix script permissions
         run: chmod +x deps/prepare_alpine_rootfs.sh scripts/prepare_android_sandbox.sh
-        - name: Prepare Alpine rootfs
+      - name: Prepare Alpine rootfs
         run: ./deps/prepare_alpine_rootfs.sh
 
       - name: Build rclone for iOS
