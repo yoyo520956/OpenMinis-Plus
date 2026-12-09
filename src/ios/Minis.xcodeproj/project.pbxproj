@@ -338,6 +338,16 @@
 		E5L000001 /* FFmpegOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L000012 /* FFmpegOffload.m */; };
 		E5L100001 /* NativeOffloadUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L100012 /* NativeOffloadUtils.m */; };
 		E5L100002 /* ClipboardOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L100022 /* ClipboardOffload.m */; };
+		WQ7000102 /* WQFilesOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000012 /* WQFilesOffload.m */; };
+		WQ7000103 /* WQFilesOffloadBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000013 /* WQFilesOffloadBridge.swift */; };
+		WQ7000121 /* WQGrantManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000021 /* WQGrantManager.swift */; };
+		WQ7000302 /* WQAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000202 /* WQAccess.m */; };
+		WQ7000308 /* WQArchive.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000208 /* WQArchive.m */; };
+		WQ7000310 /* WQCore.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000210 /* WQCore.m */; };
+		WQ7000314 /* WQHealth.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000214 /* WQHealth.m */; };
+		WQ7000316 /* WQLaunchServices.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000216 /* WQLaunchServices.m */; };
+		WQ7000318 /* WQLocalization.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000218 /* WQLocalization.m */; };
+		WQ7000322 /* WQScanTask.m in Sources */ = {isa = PBXBuildFile; fileRef = WQ7000222 /* WQScanTask.m */; };
 		E5L100003 /* OpenOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L100032 /* OpenOffload.m */; };
 		E5L100004 /* CalendarOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L100042 /* CalendarOffload.m */; };
 		E5L100005 /* LocationOffload.m in Sources */ = {isa = PBXBuildFile; fileRef = E5L100052 /* LocationOffload.m */; };
@@ -1159,6 +1169,35 @@
 		E5L100012 /* NativeOffloadUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NativeOffloadUtils.m; sourceTree = "<group>"; };
 		E5L100021 /* ClipboardOffload.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ClipboardOffload.h; sourceTree = "<group>"; };
 		E5L100022 /* ClipboardOffload.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ClipboardOffload.m; sourceTree = "<group>"; };
+		WQ7000011 /* WQFilesOffload.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQFilesOffload.h; sourceTree = "<group>"; };
+		WQ7000012 /* WQFilesOffload.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQFilesOffload.m; sourceTree = "<group>"; };
+		WQ7000013 /* WQFilesOffloadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WQFilesOffloadBridge.swift; sourceTree = "<group>"; };
+		WQ7000021 /* WQGrantManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WQGrantManager.swift; sourceTree = "<group>"; };
+		WQ7000201 /* WQAccess.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQAccess.h; sourceTree = "<group>"; };
+		WQ7000202 /* WQAccess.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQAccess.m; sourceTree = "<group>"; };
+		WQ7000203 /* WQAccessSafety.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQAccessSafety.h; sourceTree = "<group>"; };
+		WQ7000204 /* WQApps.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQApps.m; sourceTree = "<group>"; };
+		WQ7000205 /* WQApps.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQApps.h; sourceTree = "<group>"; };
+		WQ7000206 /* WQAppsSupport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQAppsSupport.h; sourceTree = "<group>"; };
+		WQ7000207 /* WQArchive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQArchive.h; sourceTree = "<group>"; };
+		WQ7000208 /* WQArchive.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQArchive.m; sourceTree = "<group>"; };
+		WQ7000209 /* WQCore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQCore.h; sourceTree = "<group>"; };
+		WQ7000210 /* WQCore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQCore.m; sourceTree = "<group>"; };
+		WQ7000211 /* WQDir.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQDir.h; sourceTree = "<group>"; };
+		WQ7000213 /* WQHealth.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQHealth.h; sourceTree = "<group>"; };
+		WQ7000214 /* WQHealth.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQHealth.m; sourceTree = "<group>"; };
+		WQ7000215 /* WQLaunchServices.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQLaunchServices.h; sourceTree = "<group>"; };
+		WQ7000216 /* WQLaunchServices.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQLaunchServices.m; sourceTree = "<group>"; };
+		WQ7000217 /* WQLocalization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQLocalization.h; sourceTree = "<group>"; };
+		WQ7000218 /* WQLocalization.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQLocalization.m; sourceTree = "<group>"; };
+		WQ7000219 /* WQScanJournal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQScanJournal.h; sourceTree = "<group>"; };
+		WQ7000221 /* WQScanTask.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQScanTask.h; sourceTree = "<group>"; };
+		WQ7000222 /* WQScanTask.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WQScanTask.m; sourceTree = "<group>"; };
+		WQ7000223 /* WQSharing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQSharing.h; sourceTree = "<group>"; };
+		WQ7000224 /* WQShortcuts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQShortcuts.h; sourceTree = "<group>"; };
+		WQ7000225 /* WQUI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WQUI.h; sourceTree = "<group>"; };
+		WQ7000227 /* LICENSE-WQFiles */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE-WQFiles; sourceTree = "<group>"; };
+		WQ7000228 /* VENDORED.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = VENDORED.md; sourceTree = "<group>"; };
 		E5L100031 /* OpenOffload.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OpenOffload.h; sourceTree = "<group>"; };
 		E5L100032 /* OpenOffload.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OpenOffload.m; sourceTree = "<group>"; };
 		E5L100041 /* CalendarOffload.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CalendarOffload.h; sourceTree = "<group>"; };
@@ -1766,6 +1805,7 @@
 				E5W000010 /* WebApp */,
 				E5B000030 /* iSH */,
 				E5L000030 /* NativeOffloads */,
+				WQ7000900 /* WQFilesCore */,
 				E54000030 /* Debug */,
 				E5CR00100 /* Diagnostics */,
 				E51000013 /* Assets.xcassets */,
@@ -2184,6 +2224,38 @@
 			path = AgentWidget;
 			sourceTree = "<group>";
 		};
+		WQ7000900 /* WQFilesCore */ = {
+			isa = PBXGroup;
+			children = (
+				WQ7000201 /* WQAccess.h */,
+				WQ7000202 /* WQAccess.m */,
+				WQ7000203 /* WQAccessSafety.h */,
+				WQ7000205 /* WQApps.h */,
+				WQ7000204 /* WQApps.m */,
+				WQ7000206 /* WQAppsSupport.h */,
+				WQ7000207 /* WQArchive.h */,
+				WQ7000208 /* WQArchive.m */,
+				WQ7000209 /* WQCore.h */,
+				WQ7000210 /* WQCore.m */,
+				WQ7000211 /* WQDir.h */,
+				WQ7000213 /* WQHealth.h */,
+				WQ7000214 /* WQHealth.m */,
+				WQ7000215 /* WQLaunchServices.h */,
+				WQ7000216 /* WQLaunchServices.m */,
+				WQ7000217 /* WQLocalization.h */,
+				WQ7000218 /* WQLocalization.m */,
+				WQ7000219 /* WQScanJournal.h */,
+				WQ7000221 /* WQScanTask.h */,
+				WQ7000222 /* WQScanTask.m */,
+				WQ7000223 /* WQSharing.h */,
+				WQ7000224 /* WQShortcuts.h */,
+				WQ7000225 /* WQUI.h */,
+				WQ7000227 /* LICENSE-WQFiles */,
+				WQ7000228 /* VENDORED.md */,
+			);
+			path = WQFilesCore;
+			sourceTree = "<group>";
+		};
 		E5L000030 /* NativeOffloads */ = {
 			isa = PBXGroup;
 			children = (
@@ -2204,6 +2276,9 @@
 				E5L100032 /* OpenOffload.m */,
 				E5L100021 /* ClipboardOffload.h */,
 				E5L100022 /* ClipboardOffload.m */,
+				WQ7000011 /* WQFilesOffload.h */,
+				WQ7000012 /* WQFilesOffload.m */,
+				WQ7000013 /* WQFilesOffloadBridge.swift */,
 				E5L200010 /* HealthKitOffload.h */,
 				E5L200011 /* HealthKitOffload.m */,
 				E5L200030 /* PhotosOffload.h */,
@@ -2552,6 +2627,7 @@
 			isa = PBXGroup;
 			children = (
 				E8A000011 /* OffloadPermissionManager.swift */,
+				WQ7000021 /* WQGrantManager.swift */,
 			);
 			path = Offload;
 			sourceTree = "<group>";
@@ -3414,6 +3490,16 @@
 				E5L000001 /* FFmpegOffload.m in Sources */,
 				E5L100001 /* NativeOffloadUtils.m in Sources */,
 				E5L100002 /* ClipboardOffload.m in Sources */,
+				WQ7000102 /* WQFilesOffload.m in Sources */,
+				WQ7000103 /* WQFilesOffloadBridge.swift in Sources */,
+				WQ7000121 /* WQGrantManager.swift in Sources */,
+				WQ7000302 /* WQAccess.m in Sources */,
+				WQ7000308 /* WQArchive.m in Sources */,
+				WQ7000310 /* WQCore.m in Sources */,
+				WQ7000314 /* WQHealth.m in Sources */,
+				WQ7000316 /* WQLaunchServices.m in Sources */,
+				WQ7000318 /* WQLocalization.m in Sources */,
+				WQ7000322 /* WQScanTask.m in Sources */,
 				E5L100003 /* OpenOffload.m in Sources */,
 				E5L100004 /* CalendarOffload.m in Sources */,
 				E5L100005 /* LocationOffload.m in Sources */,
