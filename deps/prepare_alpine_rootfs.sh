@@ -27,10 +27,10 @@ OUTPUT_DIR="$SCRIPT_DIR/resources"
 CACHE_DIR="$SCRIPT_DIR/.cache"
 
 # Alpine configuration - aarch64 for ARM64 emulation
-# Version: $1 or default 3.24. Minor (patch) release: $2, or the
-# ALPINE_MINOR environment variable, or default 4 (i.e. 3.24.4).
-ALPINE_VERSION="${1:-3.24}"
-ALPINE_MINOR="${2:-${ALPINE_MINOR:-4}}"
+# Version: $1 or default 3.25. Minor (patch) release: $2, or the
+# ALPINE_MINOR environment variable, or default 0 (i.e. 3.25.0).
+ALPINE_VERSION="${1:-3.25}"
+ALPINE_MINOR="${2:-${ALPINE_MINOR:-0}}"
 ALPINE_ARCH="aarch64"  # ARM64 for iSH-ARM64 emulation
 ALPINE_MIRROR="https://dl-cdn.alpinelinux.org/alpine"
 
@@ -375,13 +375,13 @@ case "${1:-}" in
         echo "Usage: $0 [version [minor]|clean]"
         echo ""
         echo "Arguments:"
-        echo "  version    Alpine version (default: 3.24)"
-        echo "  minor      Alpine patch release (default: 4, or \$ALPINE_MINOR)"
+        echo "  version    Alpine version (default: 3.25)"
+        echo "  minor      Alpine patch release (default: 0, or \$ALPINE_MINOR)"
         echo "  clean      Remove all generated files"
         echo ""
         echo "Examples:"
-        echo "  $0           # Use default version 3.24.4"
-        echo "  $0 3.24 4    # Use Alpine 3.24.4"
+        echo "  $0           # Use default version 3.25.0"
+        echo "  $0 3.25 0    # Use Alpine 3.25.0"
         echo "  $0 3.18      # Use Alpine 3.18 (with default minor)"
         echo "  $0 clean     # Clean all files"
         exit 0
