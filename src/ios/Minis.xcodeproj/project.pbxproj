@@ -1401,7 +1401,7 @@
 		E5VMA0015 /* AIChatViewModel+MemoryTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+MemoryTools.swift"; sourceTree = "<group>"; };
 		E5FM0015 /* AIChatViewModel+FormatterTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+FormatterTools.swift"; sourceTree = "<group>"; };
 		E5MR0015 /* MermaidDiagramRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MermaidDiagramRenderer.swift"; sourceTree = "<group>"; };
-		E5MA0015 /* MermaidDiagramAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MermaidDiagramAttachment.swift"; sourceTree = "<group>"; };
+		E5MA0015 /* MermaidDiagramAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../Views/Chat/Markdown/Attachments/MermaidDiagramAttachment.swift"; sourceTree = "<group>"; };
 		E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+WebSearchTools.swift"; sourceTree = "<group>"; };
 		E5VG00015 /* AIChatViewModel+GitTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+GitTools.swift"; sourceTree = "<group>"; };
 		E5ID0015 /* AIChatViewModel+InstructionDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIChatViewModel+InstructionDiscovery.swift"; sourceTree = "<group>"; };
@@ -2470,7 +2470,6 @@
 				E5DE0015 /* DiffEngine.swift */,
 				E5VMA0015 /* AIChatViewModel+MemoryTools.swift */,
 				E5FM0015 /* AIChatViewModel+FormatterTools.swift */,
-				E5MR0015 /* MermaidDiagramRenderer.swift */,
 				E5MA0015 /* MermaidDiagramAttachment.swift */,
 				E5VWS0015 /* AIChatViewModel+WebSearchTools.swift */,
 				E5VG00015 /* AIChatViewModel+GitTools.swift */,
@@ -2569,6 +2568,7 @@
 				E5M000013 /* MinisMarkdownParser.swift */,
 				E5X000011 /* SwiftMathRenderer.swift */,
 				E5Y000011 /* MathRenderScheduler.swift */,
+				E5MR0015 /* MermaidDiagramRenderer.swift */,
 			);
 			path = Markdown;
 			sourceTree = "<group>";
