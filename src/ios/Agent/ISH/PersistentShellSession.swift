@@ -473,7 +473,7 @@ final class PersistentShellSession {
 
     /// Re-create the guest dir + broker after a dead session.
     private func restart(sessionId: String, _ s: inout Session) async -> Bool {
-        let clean = "rm -rf \(s.dir); mkdir -p \(s.dir/in)"
+        let clean = "rm -rf \(s.dir); mkdir -p \(s.dir)/in"
         do {
             _ = try await ISHExecutionCoordinator.shared.execute(
                 sessionId: sessionId, command: clean, timeout: Self.inputWriteTimeout,
@@ -773,7 +773,7 @@ extension PersistentShellSession.Status: CustomStringConvertible {
         default: return false
         }
     }
-    var reasonDescription() -> String {
+    func reasonDescription() -> String {
         if case .dead(let reason) = self { return reason }
         return ""
     }
