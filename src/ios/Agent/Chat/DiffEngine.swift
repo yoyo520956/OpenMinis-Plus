@@ -112,7 +112,7 @@ enum TextDiffer {
         if oldLines == newLines { return [] }
 
         guard oldLines.count <= maxLinesForLCS, newLines.count <= maxLinesForLCS else {
-            return [wholeFileHunk(oldLines: oldLines, newLines: newLines)]
+            return wholeFileHunk(oldLines: oldLines, newLines: newLines)
         }
 
         let ops = Self.lineOps(oldLines: oldLines, newLines: newLines)

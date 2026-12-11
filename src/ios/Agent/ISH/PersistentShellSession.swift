@@ -207,18 +207,18 @@ final class PersistentShellSession {
                 close(sessionId: victim, reason: "session limit reached (LRU eviction)")
             }
             sessions[sessionId] = Session(key: Self.key(for: sessionId))
-            return await startBroker(sessionId)
+            return await startBroker(sessionId: sessionId)
         }
         switch s.status {
         case .notStarted, .starting:
-            return await awaitBrokerReady(sessionId)
+            return await awaitBrokerReady(sessionId: sessionId)
         case .running, .busy:
             return true
         case .dead:
             // Dead sessions are one-shot: the input queue's sequence number
             // is no longer trustworthy, so restart cleans the guest dir and
             // relaunches the broker with seq 0.
-            return await restart(sessionId, &s)
+            return await restart(sessionId: sessionId, &s)
         }
     }
 
@@ -261,7 +261,7 @@ final class PersistentShellSession {
     /// elapses, or the session dies. Never unbounded: a timeout always
     /// resolves with `completed == false`.
     func waitForCompletion(sessionId: String, sequence: Int,
-                           timeout: TimeInterval = Self.defaultWaitTimeout) async -> Poll {
+                           timeout: TimeInterval = PersistentShellSession.defaultWaitTimeout) async -> Poll {
         let cap = min(max(timeout, 0.5), Self.maxWaitTimeout)
         guard let s0 = sessions[sessionId] else {
             return Poll(sequence: sequence, completed: false, exitCode: nil,
@@ -455,7 +455,7 @@ final class PersistentShellSession {
             }
         }
 
-        return await awaitBrokerReady(sessionId)
+        return await awaitBrokerReady(sessionId: sessionId)
     }
 
     private func awaitBrokerReady(sessionId: String) async -> Bool {
@@ -494,7 +494,7 @@ final class PersistentShellSession {
         s.waiters.removeAll()
         s.hasWaiter = false
         sessions[sessionId] = s
-        return await startBroker(sessionId)
+        return await startBroker(sessionId: sessionId)
     }
 
     private func noteBrokerPid(_ pid: Int32, sessionId: String) {
